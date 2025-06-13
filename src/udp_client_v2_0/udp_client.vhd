@@ -1,0 +1,240 @@
+--------------------------------------------------------------------------------
+-- Title       : RTDI UDP stack ieee compatible wrapper
+-- Project     : UKAEA
+--------------------------------------------------------------------------------
+-- File        : RtdnUdpStackApp.vhd
+-- Author      : Blaz Kelbl, Cosylab <blaz.kelbl@cosylab.com>
+-- Company     : Cosylab
+-- Created     : Thu Nov 21 12:13:43 2024
+-- Last update : Wed Jan 15 09:54:20 2025
+-- Platform    : Xilinx FPGAs
+-- Standard    : <VHDL-2002>
+--------------------------------------------------------------------------------
+-- Description: 
+--------------------------------------------------------------------------------
+-- Revisions:  Revisions and documentation are controlled by
+-- the revision control system (RCS). 
+-------------------------------------------------------------------------------
+
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+library surf;
+use surf.StdRtlPkg.all;
+use surf.AxiLitePkg.all;
+use surf.AxiStreamPkg.all;
+use surf.SsiPkg.all;
+use surf.EthMacPkg.all;
+
+entity udp_client is
+  generic (
+    SIMULATION_G               : boolean  := false;
+    LOCAL_PORT_G               : positive := 8193;
+    USE_CLIENT_ARP_G           : boolean  := true;
+    USE_STATIC_REMOTE_CONFIG_G : boolean  := false;
+    USE_STATIC_LOCAL_CONFIG_G  : boolean  := false
+  );
+  port (
+    -- CLIENT AXI-Stream Interface
+    s_core_tx_tdata  : in std_logic_vector(127 downto 0);
+    s_core_tx_tuser  : in std_logic_vector(1 downto 0);
+    s_core_tx_tkeep  : in std_logic_vector(15 downto 0);
+    s_core_tx_tlast  : in std_logic;
+    s_core_tx_tvalid : in std_logic;
+    s_core_tx_tready : out std_logic;
+
+    m_core_rx_tdata  : out std_logic_vector(127 downto 0);
+    m_core_rx_tuser  : out std_logic_vector(1 downto 0);
+    m_core_rx_tkeep  : out std_logic_vector(15 downto 0);
+    m_core_rx_tlast  : out std_logic;
+    m_core_rx_tvalid : out std_logic;
+    m_core_rx_tready : in std_logic;
+
+    -- MAC AXI tream Interface
+    m_intf_tx_tdata  : out std_logic_vector(127 downto 0);
+    m_intf_tx_tuser  : out std_logic_vector(1 downto 0);
+    m_intf_tx_tkeep  : out std_logic_vector(15 downto 0);
+    m_intf_tx_tlast  : out std_logic;
+    m_intf_tx_tvalid : out std_logic;
+    m_intf_tx_tready : in std_logic;
+
+    s_intf_rx_tdata  : in std_logic_vector(127 downto 0);
+    s_intf_rx_tuser  : in std_logic_vector(1 downto 0);
+    s_intf_rx_tkeep  : in std_logic_vector(15 downto 0);
+    s_intf_rx_tlast  : in std_logic;
+    s_intf_rx_tvalid : in std_logic;
+    s_intf_rx_tready : out std_logic;
+
+    -- AXI-Lite Interface
+    -- Write Address Channel
+    s_axi_lite_awvalid : in std_logic; -- Write address valid
+    s_axi_lite_awready : out std_logic; -- Write address ready
+    s_axi_lite_awaddr  : in std_logic_vector(31 downto 0); -- Write address (32-bit example)
+    s_axi_lite_awprot  : in std_logic_vector(2 downto 0); -- Protection type (3-bit)
+
+    -- Write Data Channel
+    s_axi_lite_wvalid : in std_logic; -- Write data valid
+    s_axi_lite_wready : out std_logic; -- Write data ready
+    s_axi_lite_wdata  : in std_logic_vector(31 downto 0); -- Write data (32-bit example)
+    s_axi_lite_wstrb  : in std_logic_vector(3 downto 0); -- Write strobes (4-bit for byte enables)
+
+    -- Write Response Channel
+    s_axi_lite_bvalid : out std_logic; -- Write response valid
+    s_axi_lite_bready : in std_logic; -- Write response ready
+    s_axi_lite_bresp  : out std_logic_vector(1 downto 0); -- Write response (2-bit)
+
+    -- Read Address Channel
+    s_axi_lite_arvalid : in std_logic; -- Read address valid
+    s_axi_lite_arready : out std_logic; -- Read address ready
+    s_axi_lite_araddr  : in std_logic_vector(31 downto 0); -- Read address (32-bit example)
+    s_axi_lite_arprot  : in std_logic_vector(2 downto 0); -- Protection type (3-bit)
+
+    -- Read Data Channel
+    s_axi_lite_rvalid : out std_logic; -- Read data valid
+    s_axi_lite_rready : in std_logic; -- Read data ready
+    s_axi_lite_rdata  : out std_logic_vector(31 downto 0); -- Read data (32-bit example)
+    s_axi_lite_rresp  : out std_logic_vector(1 downto 0); -- Read response (2-bit)
+
+    -- Static configuration (dma clock domain)
+    local_mac     : in std_logic_vector(47 downto 0);
+    local_ip      : in std_logic_vector(31 downto 0);
+    local_mac_out : out std_logic_vector(47 downto 0);
+    local_ip_out  : out std_logic_vector(31 downto 0);
+
+    remote_port : in std_logic_vector(15 downto 0);
+    remote_ip   : in std_logic_vector(31 downto 0);
+    remote_mac  : in std_logic_vector(47 downto 0);
+
+    -- AXI-Lite and AXI-Stream clk
+    axi_clk : in std_logic;
+    axi_rst : in std_logic
+
+  );
+end udp_client;
+architecture wrapper of udp_client is
+
+  constant TPD_G : time := 1 ns;
+
+  -- https://adaptivesupport.amd.com/s/article/58038?language=en_US
+  -- REAL type Generics are not supported in Vivado IP Packager. 
+  -- A request to add support for them has been logged, but it has not yet been scheduled.
+  constant CLK_FREQUENCY_G : real := 125.0E + 6;
+
+  signal coreRxAxisMaster : AxiStreamMasterType; -- data to be transmitted
+  signal coreRxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
+  signal coreTxAxisMaster : AxiStreamMasterType; -- received data
+  signal coreTxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
+
+  signal intfTxAxisMaster : AxiStreamMasterType; -- IPv4 frames to be transmitted
+  signal intfTxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
+  signal intfRxAxisMaster : AxiStreamMasterType; -- received IPv4 frames 
+  signal intfRxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
+
+  -- AXI-Lite Interface
+  signal axilReadMaster  : AxiLiteReadMasterType; -- AXI-LITE configuration port
+  signal axilReadSlave   : AxiLiteReadSlaveType; -- AXI-LITE configuration port
+  signal axilWriteMaster : AxiLiteWriteMasterType; -- AXI-LITE configuration port
+  signal axilWriteSlave  : AxiLiteWriteSlaveType; -- AXI-LITE configuration port
+
+begin
+
+  u_RTDI_SURF : entity work.UdpClientSurf
+    generic map(
+      TPD_G                      => TPD_G,
+      CLK_FREQUENCY_G            => CLK_FREQUENCY_G,
+      SIMULATION_G               => SIMULATION_G,
+      LOCAL_PORT_G               => LOCAL_PORT_G,
+      USE_CLIENT_ARP_G           => USE_CLIENT_ARP_G,
+      USE_STATIC_REMOTE_CONFIG_G => USE_STATIC_REMOTE_CONFIG_G,
+      USE_STATIC_LOCAL_CONFIG_G  => USE_STATIC_LOCAL_CONFIG_G
+    )
+    port map
+    (
+      coreRxAxisMaster => coreRxAxisMaster,
+      coreRxAxisSlave  => coreRxAxisSlave,
+      coreTxAxisMaster => coreTxAxisMaster,
+      coreTxAxisSlave  => coreTxAxisSlave,
+
+      intfTxAxisMaster => intfTxAxisMaster,
+      intfTxAxisSlave  => intfTxAxisSlave,
+      intfRxAxisMaster => intfRxAxisMaster,
+      intfRxAxisSlave  => intfRxAxisSlave,
+
+      axilReadMaster  => axilReadMaster,
+      axilReadSlave   => axilReadSlave,
+      axilWriteMaster => axilWriteMaster,
+      axilWriteSlave  => axilWriteSlave,
+
+      localMac    => local_mac,
+      localIp     => local_ip,
+      localMacOut => local_mac_out,
+      localIpOut  => local_ip_out,
+
+      remotePort => remote_port,
+      remoteIp   => remote_ip,
+      remoteMac  => remote_mac,
+
+      axiClk => axi_clk,
+      axiRst => axi_rst
+    );
+  -- Wire Surf axi-lite and axi-stream records to individual 
+  -- APP <-> RTDI --
+  coreTxAxisMaster.tdata(s_core_tx_tdata'range) <= s_core_tx_tdata;
+  coreTxAxisMaster.tuser(s_core_tx_tuser'range) <= s_core_tx_tuser;
+  coreTxAxisMaster.tkeep(s_core_tx_tkeep'range) <= s_core_tx_tkeep;
+  coreTxAxisMaster.tlast                        <= s_core_tx_tlast;
+  coreTxAxisMaster.tvalid                       <= s_core_tx_tvalid;
+  s_core_tx_tready                              <= coreTxAxisSlave.tready;
+
+  m_core_rx_tdata        <= coreRxAxisMaster.tdata(m_core_rx_tdata'range);
+  m_core_rx_tuser        <= coreRxAxisMaster.tuser(m_core_rx_tuser'range);
+  m_core_rx_tkeep        <= coreRxAxisMaster.tkeep(m_core_rx_tkeep'range);
+  m_core_rx_tlast        <= coreRxAxisMaster.tlast;
+  m_core_rx_tvalid       <= coreRxAxisMaster.tvalid;
+  coreRxAxisSlave.tready <= m_core_rx_tready;
+
+  -- RTDI <-> MAC --
+  m_intf_tx_tdata        <= intfTxAxisMaster.tdata(m_intf_tx_tdata'range);
+  m_intf_tx_tuser        <= intfTxAxisMaster.tuser(m_intf_tx_tuser'range);
+  m_intf_tx_tkeep        <= intfTxAxisMaster.tkeep(m_intf_tx_tkeep'range);
+  m_intf_tx_tlast        <= intfTxAxisMaster.tlast;
+  m_intf_tx_tvalid       <= intfTxAxisMaster.tvalid;
+  intfTxAxisSlave.tready <= m_intf_tx_tready;
+
+  intfRxAxisMaster.tdata(s_intf_rx_tdata'range) <= s_intf_rx_tdata;
+  intfRxAxisMaster.tuser(s_intf_rx_tuser'range) <= s_intf_rx_tuser;
+  intfRxAxisMaster.tkeep(s_intf_rx_tkeep'range) <= s_intf_rx_tkeep;
+  intfRxAxisMaster.tlast                        <= s_intf_rx_tlast;
+  intfRxAxisMaster.tvalid                       <= s_intf_rx_tvalid;
+  s_intf_rx_tready                              <= intfRxAxisSlave.tready;
+  -- control AXI-Lite interface
+  axilWriteMaster.awvalid <= s_axi_lite_awvalid;
+  axilWriteMaster.awaddr  <= s_axi_lite_awaddr;
+  axilWriteMaster.awprot  <= s_axi_lite_awprot;
+  s_axi_lite_awready      <= axilWriteSlave.awready;
+
+  -- Write Data Channel
+  axilWriteMaster.wvalid <= s_axi_lite_wvalid;
+  axilWriteMaster.wdata  <= s_axi_lite_wdata;
+  axilWriteMaster.wstrb  <= s_axi_lite_wstrb;
+  s_axi_lite_wready      <= axilWriteSlave.wready;
+
+  -- Write Response Channel
+  axilWriteMaster.bready <= s_axi_lite_bready;
+  s_axi_lite_bvalid      <= axilWriteSlave.bvalid;
+  s_axi_lite_bresp       <= axilWriteSlave.bresp;
+
+  -- Read Address Channel
+  axilReadMaster.arvalid <= s_axi_lite_arvalid;
+  axilReadMaster.araddr  <= s_axi_lite_araddr;
+  axilReadMaster.arprot  <= s_axi_lite_arprot;
+  s_axi_lite_arready     <= axilReadSlave.arready;
+
+  -- Read Data Channel
+  axilReadMaster.rready <= s_axi_lite_rready;
+  s_axi_lite_rvalid     <= axilReadSlave.rvalid;
+  s_axi_lite_rdata      <= axilReadSlave.rdata;
+  s_axi_lite_rresp      <= axilReadSlave.rresp;
+
+end wrapper;

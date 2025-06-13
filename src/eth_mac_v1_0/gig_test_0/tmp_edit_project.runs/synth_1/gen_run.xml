@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenRun Id="synth_1" LaunchPart="xczu9eg-ffvc900-1-e" LaunchTime="1746789876">
+  <File Type="VDS-TIMING-PB" Name="gig_ethernet_mac_uplus_timing_summary_synth.pb"/>
+  <File Type="VDS-TIMINGSUMMARY" Name="gig_ethernet_mac_uplus_timing_summary_synth.rpt"/>
+  <File Type="RDS-DCP" Name="gig_ethernet_mac_uplus.dcp"/>
+  <File Type="RDS-UTIL-PB" Name="gig_ethernet_mac_uplus_utilization_synth.pb"/>
+  <File Type="RDS-UTIL" Name="gig_ethernet_mac_uplus_utilization_synth.rpt"/>
+  <File Type="RDS-PROPCONSTRS" Name="gig_ethernet_mac_uplus_drc_synth.rpt"/>
+  <File Type="RDS-RDS" Name="gig_ethernet_mac_uplus.vds"/>
+  <File Type="REPORTS-TCL" Name="gig_ethernet_mac_uplus_reports.tcl"/>
+  <File Type="PA-TCL" Name="gig_ethernet_mac_uplus.tcl"/>
+  <FileSet Name="sources" Type="DesignSrcs" RelSrcDir="$PSRCDIR/sources_1">
+    <Filter Type="Srcs"/>
+    <File Path="$PPRDIR/src/surf/StdRtlPkg.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/TextUtilPkg.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/AxiLitePkg.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/AxiStreamPkg.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/AxiStreamPipeline.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/AxiStreamResize.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/AxiStreamGearbox.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/FifoOutputPipeline.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/FifoXpm.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/Synchronizer.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/RstSync.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/SynchronizerVector.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/FifoWrFsm.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/FifoRdFsm.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/SimpleDualPortRam.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/FifoAsync.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/FifoSync.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/Fifo.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/FifoCascade.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/AxiStreamFifoV2.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/CrcPkg.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/Crc32Parallel.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacFlowCtrl.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacPkg.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacRxImportXlgmii.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacRxImportXgmii.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacRxImportGmii.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacRxImport.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacRxPause.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacRxCsum.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacRxBypass.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacRxFilter.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacRx.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/SsiPkg.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/SsiIbFrameFilter.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/SsiObFrameFilter.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/SsiFifo.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacRxFifo.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacTxFifo.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacTxBypass.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacTxCsum.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacTxPause.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacTxExportXlgmii.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacTxExportXgmii.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacTxExportGmii.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacTxExport.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacTx.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/EthMacTop.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/surf/GigEthPkg.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val="surf"/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/GigEthGthUltraScaleCustom.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val=""/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/reg_map_v32.vhd">
+      <FileInfo>
+        <Attr Name="Library" Val=""/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/src/gig_ethernet_gth_uplus.vhd">
+      <FileInfo SFType="VHDL2008">
+        <Attr Name="Library" Val=""/>
+        <Attr Name="UsedIn" Val="synthesis"/>
+        <Attr Name="UsedIn" Val="simulation"/>
+      </FileInfo>
+    </File>
+    <File Path="$PPRDIR/component.xml">
+      <FileInfo SFType="IPXACT"/>
+    </File>
+    <Config>
+      <Option Name="DesignMode" Val="RTL"/>
+      <Option Name="TopModule" Val="gig_ethernet_mac_uplus"/>
+    </Config>
+  </FileSet>
+  <FileSet Name="constrs_in" Type="Constrs" RelSrcDir="$PSRCDIR/constrs_1">
+    <Filter Type="Constrs"/>
+    <Config>
+      <Option Name="ConstrsType" Val="XDC"/>
+    </Config>
+  </FileSet>
+  <FileSet Name="utils" Type="Utils" RelSrcDir="$PSRCDIR/utils_1">
+    <Filter Type="Utils"/>
+    <Config>
+      <Option Name="TopAutoSet" Val="TRUE"/>
+    </Config>
+  </FileSet>
+  <Strategy Version="1" Minor="2">
+    <StratHandle Name="Vivado Synthesis Defaults" Flow="Vivado Synthesis 2020">
+      <Desc>Vivado Synthesis Defaults</Desc>
+    </StratHandle>
+    <Step Id="synth_design"/>
+  </Strategy>
+</GenRun>

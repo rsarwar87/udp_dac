@@ -1,0 +1,12 @@
+#-----------------------------------------------------------
+# Vivado v2020.1 (64-bit)
+# SW Build 2902540 on Wed May 27 19:54:35 MDT 2020
+# IP Build 2902112 on Wed May 27 22:43:36 MDT 2020
+# Start of session at: Fri May  9 12:24:38 2025
+# Process ID: 3561065
+# Current directory: /media/2TB/workspace/rsarwar/koheron/sync2020/koheron-sdk-docker/tmp/examples/teb808/nimbus-fpga/cores/gig_test_0/tmp_edit_project.runs/synth_1
+# Command line: vivado -log gig_ethernet_mac_uplus.vds -product Vivado -mode batch -messageDb vivado.pb -notrace -source gig_ethernet_mac_uplus.tcl
+# Log file: /media/2TB/workspace/rsarwar/koheron/sync2020/koheron-sdk-docker/tmp/examples/teb808/nimbus-fpga/cores/gig_test_0/tmp_edit_project.runs/synth_1/gig_ethernet_mac_uplus.vds
+# Journal file: /media/2TB/workspace/rsarwar/koheron/sync2020/koheron-sdk-docker/tmp/examples/teb808/nimbus-fpga/cores/gig_test_0/tmp_edit_project.runs/synth_1/vivado.jou
+#-----------------------------------------------------------
+source gig_ethernet_mac_uplus.tcl -notrace

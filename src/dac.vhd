@@ -1,0 +1,196 @@
+----------------------------------------------------------------------------------
+-- Company: 
+-- Engineer: 
+-- 
+-- Create Date: 08.05.2025 11:00:18
+-- Design Name: 
+-- Module Name: dac_ad5760 - Behavioral
+-- Project Name: 
+-- Target Devices: 
+-- Tool Versions: 
+-- Description: 
+-- 
+-- Dependencies: 
+-- 
+-- Revision:
+-- Revision 0.01 - File Created
+-- Additional Comments:
+-- 
+----------------------------------------------------------------------------------
+library IEEE;
+use IEEE.STD_LOGIC_1164.all;
+
+-- Uncomment the following library declaration if using
+-- arithmetic functions with Signed or Unsigned values
+--use IEEE.NUMERIC_STD.ALL;
+
+-- Uncomment the following library declaration if instantiating
+-- any Xilinx leaf cells in this code.
+--library UNISIM;
+--use UNISIM.VComponents.all;
+
+entity dac_ad5760 is
+  port (
+    sys_clk : in std_logic;
+    sys_rstn : in std_logic;
+
+    trigger  : in std_logic;
+    dac_data : in std_logic_vector(15 downto 0);
+
+    dac_sclk  : out std_logic;
+    dac_mosi  : out std_logic;
+    dac_syncn : out std_logic;
+    dac_ldn   : out std_logic
+  );
+end dac_ad5760;
+
+architecture Behavioral of dac_ad5760 is
+
+  -- configuration constants
+  constant RESET       : std_logic := '0';
+  constant N_BITS      : integer   := dac_data'length;
+  constant SCLK_RISE   : integer   := 0;
+  constant SCLK_FALL   : integer   := 2;
+  constant SCLK_PERIOD : integer   := 4;
+
+  -- spi clock generator
+  signal sig_sclk_timer : integer range 0 to SCLK_PERIOD - 1 := 0;
+
+  -- trigger detection
+  signal sig_trig_last : std_logic := '0'; -- previous state of trigger input
+  signal sig_has_trig  : std_logic := '0'; -- trigger used to start conversion cycle
+
+  -- output shift register
+  signal sig_dac_data_sr : std_logic_vector(N_BITS - 1 downto 0) := (others => '0');
+  signal sig_bit_count   : integer range 0 to N_BITS             := 0;
+
+  -- output signals
+  signal sig_dac_sclk  : std_logic := '0';
+  signal sig_dac_mosi  : std_logic := '0';
+  signal sig_dac_syncn : std_logic := '0';
+  signal sig_dac_ldn   : std_logic := '0';
+
+  -- state machine
+  type T_DAC_STATE is (
+    dac_state_init,
+    dac_state_idle,
+    dac_state_load,
+    dac_state_wait,
+    dac_state_write
+  );
+
+  signal dac_state : T_DAC_STATE := dac_state_init;
+
+begin
+
+  -- DAC SPI clock generator process
+  cgp : process (sys_clk)
+  begin
+    if rising_edge(sys_clk) then
+      if sys_rstn = RESET then
+        sig_dac_sclk   <= '0';
+        sig_sclk_timer <= 0;
+      else
+        if sig_sclk_timer = SCLK_PERIOD - 1 then
+          sig_sclk_timer <= 0;
+        else
+          sig_sclk_timer <= sig_sclk_timer + 1;
+          if sig_sclk_timer = SCLK_RISE then
+            sig_dac_sclk <= '1';
+          elsif sig_sclk_timer = SCLK_FALL then
+            sig_dac_sclk <= '0';
+          end if;
+        end if;
+      end if;
+    end if;
+  end process;
+
+  -- trigger capture process (rising edge)
+  tcp : process (sys_clk)
+  begin
+    if rising_edge(sys_clk) then
+      if sys_rstn = RESET then
+        sig_trig_last <= '0';
+      else
+        sig_trig_last <= trigger;
+      end if;
+    end if;
+  end process;
+
+  sig_has_trig <= (not sig_trig_last) and trigger;
+
+  -- state machine process
+  smp : process (sys_clk)
+  begin
+    if rising_edge(sys_clk) then
+      if sys_rstn = RESET then
+        dac_state       <= dac_state_init;
+        sig_dac_syncn   <= '1';
+        sig_dac_mosi    <= '0';
+        sig_dac_data_sr <= (others => '0');
+        sig_bit_count   <= 0;
+      else
+
+        case dac_state is
+
+            -- init state, clear the dacs
+          when dac_state_init =>
+            dac_state <= dac_state_idle;
+
+            -- idle, wait for trigger
+          when dac_state_idle =>
+            sig_dac_syncn   <= '1';
+            sig_dac_mosi    <= '0';
+            sig_dac_data_sr <= (others => '0');
+            sig_bit_count   <= 0;
+
+            if sig_has_trig = '1' then
+              dac_state <= dac_state_load;
+            end if;
+
+            -- load the output shift register
+          when dac_state_load =>
+            sig_dac_data_sr <= dac_data;
+
+            dac_state <= dac_state_wait;
+
+            -- wait for next rising edge of DAC SCLK
+          when dac_state_wait =>
+            if sig_sclk_timer = SCLK_RISE then
+              dac_state <= dac_state_write;
+            end if;
+
+            -- write data out to DAC on falling edge of DAC SCLK
+          when dac_state_write =>
+            sig_dac_syncn <= '0';
+
+            if sig_sclk_timer = SCLK_FALL then
+              if sig_bit_count = N_BITS then
+                dac_state <= dac_state_idle;
+              else
+                sig_dac_data_sr <= sig_dac_data_sr(sig_dac_data_sr'left - 1 downto 0) & '1';
+                sig_dac_mosi    <= sig_dac_data_sr(sig_dac_data_sr'left);
+                sig_bit_count   <= sig_bit_count + 1;
+              end if;
+            end if;
+
+          when others =>
+            dac_state <= dac_state_idle;
+        end case;
+      end if;
+    end if;
+  end process;
+
+  -- align all output signals into one IOB
+  rop : process (sys_clk)
+  begin
+    if rising_edge(sys_clk) then
+      dac_sclk  <= sig_dac_sclk;
+      dac_syncn <= sig_dac_syncn;
+      dac_mosi  <= sig_dac_mosi;
+    end if;
+  end process;
+
+  dac_ldn <= '0';
+
+end Behavioral;
