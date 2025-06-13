@@ -29,13 +29,25 @@ if {[string equal [get_filesets -quiet constrs_1] ""]} {
 }
 
 # add source and constraints to corresponding fileset
+add_files -norecurse -fileset sources_1 [glob -type f -directory src/udp_client_v1_0 *.{vhd,edn}]
+add_files -norecurse -fileset sources_1 [glob -type f -directory src/eth_mac_v1_0 *.{vhd,edn}]
 add_files -norecurse -fileset sources_1 [glob -type f -directory src *.{vhd,edn}]
 add_files -norecurse -fileset constrs_1 [glob -type f -directory src *.{tcl,xdc}]
+
+set surf_path src/surf
+
+# This is basically what core.tcl does
+# in principle we could simply include without -norecurse, but I decided to be more explict
+set filesList {}
+set filesList [glob $surf_path/*.vhd]
+add_files -norecurse $filesList
+set_property library surf [get_files $filesList]
+
+set_property file_type {VHDL 2008} [get_files $filesList]
 
 # re-create block design
 # contains PS settings, IP instances, DDR settings
 # ################################################
-source scripts/${project_name}_bd.tcl
 # ################################################
 
 # handle list of generics at level top
@@ -58,5 +70,8 @@ if {[llength [glob -nocomplain -type f -directory src *_timing.tcl]] != 0} {
     set_property used_in_synthesis false [get_files -filter {NAME =~ *_timing.tcl}]
 }
 set_property used_in_synthesis false [get_files *.xdc]
+
+set_property top Mars_AX3_PM3 [current_fileset]
+update_compile_order -fileset sources_1
 
 puts "INFO: END of [info script]"
