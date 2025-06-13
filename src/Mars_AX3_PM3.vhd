@@ -394,12 +394,12 @@ begin
   MMCME2_BASE_inst : MMCME2_BASE
   generic map(
     BANDWIDTH       => "OPTIMIZED", -- Jitter programming (OPTIMIZED, HIGH, LOW)
-    CLKFBOUT_MULT_F => 5.0, -- Multiply value for all CLKOUT (2.000-64.000).
+    CLKFBOUT_MULT_F => 20.0, -- Multiply value for all CLKOUT (2.000-64.000).
     CLKFBOUT_PHASE  => 0.0, -- Phase offset in degrees of CLKFB (-360.000-360.000).
-    CLKIN1_PERIOD   => 0.0, -- Input clock period in ns to ps resolution (i.e. 33.333 is 30 MHz).
+    CLKIN1_PERIOD   => 20.0, -- Input clock period in ns to ps resolution (i.e. 33.333 is 30 MHz).
     -- CLKOUT0_DIVIDE - CLKOUT6_DIVIDE: Divide amount for each CLKOUT (1-128)
-    CLKOUT1_DIVIDE   => 1,
-    CLKOUT2_DIVIDE   => 1,
+    CLKOUT1_DIVIDE   => 8,
+    CLKOUT2_DIVIDE   => 40,
     CLKOUT3_DIVIDE   => 1,
     CLKOUT4_DIVIDE   => 1,
     CLKOUT5_DIVIDE   => 1,
