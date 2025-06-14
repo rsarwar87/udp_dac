@@ -9,7 +9,7 @@ library xpm;
 use xpm.vcomponents.all;
 entity udp_packect_decoder is
   generic (
-    START_ADDRESS : positive := 12
+    START_ADDRESS : positive := 110
   );
   port (
     clk       : in std_logic;
@@ -57,7 +57,6 @@ architecture rtl of udp_packect_decoder is
   signal pos : T_DECODER_STATE := SEEKING;
 
 begin
-
   process (eth_clk, eth_rst_n)
     variable dac_data_tmp : t_vector := (others => (others => '0'));
 
@@ -75,8 +74,8 @@ begin
       s_udp_rx_tready <= '1';
       dac_data_buffer <= dac_data_buffer;
       dac_data_tmp := dac_data_tmp;
-      addr <= to_integer(unsigned(ADDRESS)) - 110;
-      if ADDRESS(7 downto 4) > x"6" or ADDRESS(7 downto 4) = x"7" then
+      addr <= to_integer(unsigned(ADDRESS)) - START_ADDRESS;
+      if ADDRESS(7 downto 4) = x"6" or ADDRESS(7 downto 4) = x"7" then
         if s_udp_rx_tvalid = '1' then
           if (pos = SEEKING) then
             fc <= 0;
@@ -85,13 +84,13 @@ begin
             end if;
           elsif (pos = COLLATING) then
             lp : for i in 0 to 3 loop
-              if (fc = addr + 1) then
+              if (fc = addr  + i) then
                 dac_data_tmp(i) := s_udp_rx_tdata;
               end if;
             end loop; -- <name>
 
             fc <= fc + 1;
-            if fc = 29 and s_udp_rx_tlast = '1' then
+            if fc = 30 and s_udp_rx_tlast = '1' then
               dac_data_buffer <= dac_data_tmp;
               dac_data_tmp := (others => (others => '0'));
             elsif s_udp_rx_tlast = '1' or fc > 29 then
@@ -142,7 +141,7 @@ begin
     elsif rising_edge(clk) then
       counter_prev  <= counter;
       counter       <= counter + '1';
-      led(0)        <= counter(8);
+      led(0)        <= counter(29);
       send_dac      <= (others => '0');
       dac_data_prev <= dac_data;
       if address = x"00" then
@@ -153,6 +152,7 @@ begin
         end if;
       elsif address(7 downto 4) = x"2" then
         lp3 : for i in 0 to 3 loop
+          dac_data(i)(15 downto 0)  <= (others => '0');
           dac_data(i)(15 downto 12) <= ADDRESS(3 downto 0);
         end loop; -- <name>
       else
@@ -164,6 +164,12 @@ begin
           send_dac(i) <= '1';
         end if;
       end loop; -- <name>
+      dac_out_0 <= dac_data(0);
+      dac_out_1 <= dac_data(1);
+      dac_out_2 <= dac_data(2);
+      dac_out_3 <= dac_data(3);
+      update    <= send_dac;
+
     end if;
   end process;
 
