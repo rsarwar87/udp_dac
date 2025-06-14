@@ -124,16 +124,16 @@ architecture rtl of Mars_AX3_PM3 is
   signal an_restart_config       : std_logic                     := '0';
   signal an_interrupt            : std_logic                     := '0';
 
-  signal s_core_tx_tdata  : std_logic_vector(127 downto 0);
+  signal s_core_tx_tdata  : std_logic_vector(15 downto 0);
   signal s_core_tx_tuser  : std_logic_vector(1 downto 0);
-  signal s_core_tx_tkeep  : std_logic_vector(15 downto 0);
+  signal s_core_tx_tkeep  : std_logic_vector(1 downto 0);
   signal s_core_tx_tlast  : std_logic;
   signal s_core_tx_tvalid : std_logic;
   signal s_core_tx_tready : std_logic;
 
-  signal m_core_rx_tdata  : std_logic_vector(127 downto 0);
+  signal m_core_rx_tdata  : std_logic_vector(15 downto 0);
   signal m_core_rx_tuser  : std_logic_vector(1 downto 0);
-  signal m_core_rx_tkeep  : std_logic_vector(15 downto 0);
+  signal m_core_rx_tkeep  : std_logic_vector(1 downto 0);
   signal m_core_rx_tlast  : std_logic;
   signal m_core_rx_tvalid : std_logic;
   signal m_core_rx_tready : std_logic;
@@ -158,52 +158,41 @@ architecture rtl of Mars_AX3_PM3 is
   signal local_mac : std_logic_vector(47 downto 0) := x"ccfeaabbc001";
   signal local_ip  : std_logic_vector(31 downto 0) := x"aabbc001";
 
-  signal remote_port  : std_logic_vector(15 downto 0) := x"cc01";
-  signal remote_ip    : std_logic_vector(31 downto 0) := x"abbc0011";
-  signal remote_mac   : std_logic_vector(47 downto 0) := x"ccfeaabbc001";
-  signal counter      : std_logic_vector(31 downto 0) := (others => '0');
-  signal counter_prev : std_logic_vector(31 downto 0) := (others => '0');
+  signal remote_port : std_logic_vector(15 downto 0) := x"cc01";
+  signal remote_ip   : std_logic_vector(31 downto 0) := x"abbc0011";
+  signal remote_mac  : std_logic_vector(47 downto 0) := x"ccfeaabbc001";
 begin
-  process (clk2, rst2_n)
-  begin
-    if rst2_n = '1' then
-      counter      <= (others => '0');
-      counter_prev <= (others => '0');
-      send_dac     <= (others => '0');
 
-      dac_data      <= (others => (others => '0'));
-      dac_data_prev <= (others => (others => '0'));
-    elsif rising_edge(clk2) then
-      counter_prev  <= counter;
-      counter       <= counter + '1';
-      led(0)        <= counter(8);
-      send_dac      <= (others => '0');
-      dac_data_prev <= dac_data;
-      if address = "00000000" then
-        if counter(10) = '1' and counter_prev(10) = '0' then
-          lp2 : for i in 0 to 3 loop
-            dac_data(i) <= counter(25 downto 10);
-          end loop; -- <name>
-        end if;
-      else
-        dac_data <= dac_data_sync;
-      end if;
+  --s_core_tx_tdata  <= m_core_rx_tdata;
+  --s_core_tx_tuser  <= m_core_rx_tuser;
+  --s_core_tx_tkeep  <= m_core_rx_tkeep;
+  --s_core_tx_tlast  <= m_core_rx_tlast;
+  --s_core_tx_tvalid <= m_core_rx_tvalid;
+  --m_core_rx_tready <= s_core_tx_tready;
+  decoder : work.udp_packect_decoder
+  generic map(
+    START_ADDRESS => 110
+  )
+  port map
+  (
+    clk             => clk2,
+    eth_clk         => clk125,
+    rst_n           => rst150_n,
+    eth_rst_n       => rst2_n,
+    s_udp_rx_tdata  => m_core_rx_tdata,
+    s_udp_rx_tkeep  => m_core_rx_tkeep,
+    s_udp_rx_tlast  => m_core_rx_tlast,
+    s_udp_rx_tvalid => m_core_rx_tvalid,
+    s_udp_rx_tready => m_core_rx_tready,
+    update          => update,
+    dac_out_0       => dac_data(0),
+    dac_out_1       => dac_data(1),
+    dac_out_2       => dac_data(2),
+    dac_out_3       => dac_data(3),
+    led             => led,
+    ADDRESS         => ADDRESS
+  );
 
-      lp : for i in 0 to 3 loop
-        if dac_data(i) /= dac_data_prev(i) then
-          send_dac(i) <= '1';
-        end if;
-      end loop; -- <name>
-    end if;
-
-  end process;
-
-  s_core_tx_tdata  <= m_core_rx_tdata;
-  s_core_tx_tuser  <= m_core_rx_tuser;
-  s_core_tx_tkeep  <= m_core_rx_tkeep;
-  s_core_tx_tlast  <= m_core_rx_tlast;
-  s_core_tx_tvalid <= m_core_rx_tvalid;
-  m_core_rx_tready <= s_core_tx_tready;
   udp : entity work.udp_client
     generic map(
       SIMULATION_G               => False,
@@ -353,27 +342,6 @@ begin
     );
 
   dac_loop : for i in 0 to 3 generate
-    xpm_cdc_gray_inst : xpm_cdc_gray
-    generic map(
-      DEST_SYNC_FF          => 4, -- DECIMAL; range: 2-10
-      INIT_SYNC_FF          => 0, -- DECIMAL; 0=disable simulation init values, 1=enable simulation init values
-      REG_OUTPUT            => 0, -- DECIMAL; 0=disable registered output, 1=enable registered output
-      SIM_ASSERT_CHK        => 0, -- DECIMAL; 0=disable simulation messages, 1=enable simulation messages
-      SIM_LOSSLESS_GRAY_CHK => 0, -- DECIMAL; 0=disable lossless check, 1=enable lossless check
-      WIDTH                 => 16 -- DECIMAL; range: 2-32
-    )
-    port map
-    (
-      dest_out_bin => dac_data_sync(i), -- WIDTH-bit output: Binary input bus (src_in_bin) synchronized to
-      -- destination clock domain. This output is combinatorial unless REG_OUTPUT
-      -- is set to 1.
-
-      dest_clk   => clk2, -- 1-bit input: Destination clock.
-      src_clk    => clk125, -- 1-bit input: Source clock.
-      src_in_bin => dac_data_out(0) -- WIDTH-bit input: Binary input bus that will be synchronized to the
-      -- destination clock domain.
-
-    );
     dac_inist : entity work.dac_ad5760
       port map
       (

@@ -1,0 +1,170 @@
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use IEEE.STD_LOGIC_UNSIGNED.all;
+
+library UNISIM;
+use UNISIM.vcomponents.all;
+library xpm;
+use xpm.vcomponents.all;
+entity udp_packect_decoder is
+  generic (
+    START_ADDRESS : positive := 12
+  );
+  port (
+    clk       : in std_logic;
+    eth_clk   : in std_logic;
+    rst_n     : in std_logic;
+    eth_rst_n : in std_logic;
+
+    s_udp_rx_tdata  : in std_logic_vector(15 downto 0);
+    s_udp_rx_tkeep  : in std_logic_vector(1 downto 0);
+    s_udp_rx_tlast  : in std_logic;
+    s_udp_rx_tvalid : in std_logic;
+    s_udp_rx_tready : out std_logic;
+
+    update : out std_logic_vector(3 downto 0);
+
+    dac_out_0 : out std_logic_vector(15 downto 0);
+    dac_out_1 : out std_logic_vector(15 downto 0);
+    dac_out_2 : out std_logic_vector(15 downto 0);
+    dac_out_3 : out std_logic_vector(15 downto 0);
+
+    led : out std_logic_vector(3 downto 0);
+
+    ADDRESS : in std_logic_vector(7 downto 0)
+
+  );
+end entity udp_packect_decoder;
+
+architecture rtl of udp_packect_decoder is
+  type t_vector is array (0 to 3) of std_logic_vector(15 downto 0); -- vector 4 element
+  signal dac_data_prev   : t_vector := (others => (others => '0'));
+  signal dac_data        : t_vector := (others => (others => '0'));
+  signal dac_data_sync   : t_vector := (others => (others => '0'));
+  signal dac_data_buffer : t_vector := (others => (others => '0'));
+
+  signal counter      : std_logic_vector(31 downto 0) := (others => '0');
+  signal counter_prev : std_logic_vector(31 downto 0) := (others => '0');
+
+  signal send_dac : std_logic_vector(3 downto 0);
+  signal fc, addr : integer := 0;
+
+  type T_DECODER_STATE is (
+    SEEKING,
+    COLLATING
+  );
+  signal pos : T_DECODER_STATE := SEEKING;
+
+begin
+
+  process (eth_clk, eth_rst_n)
+    variable dac_data_tmp : t_vector := (others => (others => '0'));
+
+  begin
+    if eth_rst_n = '0' then
+      dac_data_buffer <= (others => (others => '0'));
+      dac_data_tmp := (others => (others => '0'));
+      s_udp_rx_tready <= '0';
+      pos             <= SEEKING;
+      fc              <= 0;
+      addr            <= 0;
+    elsif rising_edge(eth_clk) then
+      fc              <= fc;
+      pos             <= pos;
+      s_udp_rx_tready <= '1';
+      dac_data_buffer <= dac_data_buffer;
+      dac_data_tmp := dac_data_tmp;
+      addr <= to_integer(unsigned(ADDRESS)) - 110;
+      if ADDRESS(7 downto 4) > x"6" or ADDRESS(7 downto 4) = x"7" then
+        if s_udp_rx_tvalid = '1' then
+          if (pos = SEEKING) then
+            fc <= 0;
+            if s_udp_rx_tdata = x"0178" then
+              pos <= COLLATING;
+            end if;
+          elsif (pos = COLLATING) then
+            lp : for i in 0 to 3 loop
+              if (fc = addr + 1) then
+                dac_data_tmp(i) := s_udp_rx_tdata;
+              end if;
+            end loop; -- <name>
+
+            fc <= fc + 1;
+            if fc = 29 and s_udp_rx_tlast = '1' then
+              dac_data_buffer <= dac_data_tmp;
+              dac_data_tmp := (others => (others => '0'));
+            elsif s_udp_rx_tlast = '1' or fc > 29 then
+              dac_data_tmp := (others => (others => '0'));
+              pos <= SEEKING;
+            end if;
+          else
+            dac_data_tmp := (others => (others => '0'));
+          end if;
+        end if;
+      end if;
+    end if;
+  end process;
+
+  dac_loop : for i in 0 to 3 generate
+    xpm_cdc_gray_inst : xpm_cdc_gray
+    generic map(
+      DEST_SYNC_FF          => 4, -- DECIMAL; range: 2-10
+      INIT_SYNC_FF          => 0, -- DECIMAL; 0=disable simulation init values, 1=enable simulation init values
+      REG_OUTPUT            => 0, -- DECIMAL; 0=disable registered output, 1=enable registered output
+      SIM_ASSERT_CHK        => 0, -- DECIMAL; 0=disable simulation messages, 1=enable simulation messages
+      SIM_LOSSLESS_GRAY_CHK => 0, -- DECIMAL; 0=disable lossless check, 1=enable lossless check
+      WIDTH                 => 16 -- DECIMAL; range: 2-32
+    )
+    port map
+    (
+      dest_out_bin => dac_data_sync(i), -- WIDTH-bit output: Binary input bus (src_in_bin) synchronized to
+      -- destination clock domain. This output is combinatorial unless REG_OUTPUT
+      -- is set to 1.
+
+      dest_clk   => clk, -- 1-bit input: Destination clock.
+      src_clk    => eth_clk, -- 1-bit input: Source clock.
+      src_in_bin => dac_data_buffer(i) -- WIDTH-bit input: Binary input bus that will be synchronized to the
+      -- destination clock domain.
+
+    );
+  end generate;
+
+  process (clk, rst_n)
+  begin
+    if rst_n = '0' then
+      counter      <= (others => '0');
+      counter_prev <= (others => '0');
+      send_dac     <= (others => '0');
+
+      dac_data      <= (others => (others => '0'));
+      dac_data_prev <= (others => (others => '0'));
+    elsif rising_edge(clk) then
+      counter_prev  <= counter;
+      counter       <= counter + '1';
+      led(0)        <= counter(8);
+      send_dac      <= (others => '0');
+      dac_data_prev <= dac_data;
+      if address = x"00" then
+        if counter(10) = '1' and counter_prev(10) = '0' then
+          lp2 : for i in 0 to 3 loop
+            dac_data(i) <= counter(25 downto 10);
+          end loop; -- <name>
+        end if;
+      elsif address(7 downto 4) = x"2" then
+        lp3 : for i in 0 to 3 loop
+          dac_data(i)(15 downto 12) <= ADDRESS(3 downto 0);
+        end loop; -- <name>
+      else
+        dac_data <= dac_data_sync;
+      end if;
+
+      lp : for i in 0 to 3 loop
+        if dac_data(i) /= dac_data_prev(i) then
+          send_dac(i) <= '1';
+        end if;
+      end loop; -- <name>
+    end if;
+  end process;
+
+end architecture;
