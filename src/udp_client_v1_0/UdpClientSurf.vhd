@@ -130,8 +130,8 @@ begin
          ibMacMaster => intfTxAxisMaster,
          ibMacSlave  => intfTxAxisSlave,
          -- Interface to UDP Client engine(s)
-         obClientMasters(0) => coreRxAxisMaster,
-         obClientSlaves(0)  => coreRxAxisSlave,
+         obServerMasters(0) => coreRxAxisMaster,
+         obServerSlaves(0)  => coreRxAxisSlave,
          ibClientMasters(0) => coreTxAxisMaster,
          ibClientSlaves(0)  => coreTxAxisSlave,
          -- AXI-Lite Interface
