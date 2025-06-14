@@ -31,7 +31,7 @@ use IEEE.STD_LOGIC_1164.all;
 
 entity dac_ad5760 is
   port (
-    sys_clk : in std_logic;
+    sys_clk  : in std_logic;
     sys_rstn : in std_logic;
 
     trigger  : in std_logic;
@@ -79,7 +79,10 @@ architecture Behavioral of dac_ad5760 is
     dac_state_write
   );
 
-  signal dac_state : T_DAC_STATE := dac_state_init;
+  signal dac_state                                                                : T_DAC_STATE := dac_state_init;
+  attribute MARK_DEBUG                                                            : string;
+  attribute MARK_DEBUG of sig_dac_sclk, sig_dac_syncn, sig_dac_mosi               : signal is "TRUE";
+  attribute MARK_DEBUG of sig_bit_count, sig_has_trig, sig_dac_data_sr, dac_state : signal is "TRUE";
 
 begin
 

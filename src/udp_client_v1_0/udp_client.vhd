@@ -37,25 +37,43 @@ entity udp_client is
     CLIENT_PORTS_G  : positive := 32100;
     CLIENT_ARP_EN_G : boolean  := true;
 
-    RX_WIDTH_BYTES             : positive := 16;
+    CLIENT_TX_WIDTH_BYTES      : positive := 16;
+    CLIENT_RX_WIDTH_BYTES      : positive := 16;
+    SERVER_TX_WIDTH_BYTES      : positive := 16;
+    SERVER_RX_WIDTH_BYTES      : positive := 16;
     USE_STATIC_REMOTE_CONFIG_G : boolean  := false;
     USE_STATIC_LOCAL_CONFIG_G  : boolean  := false
   );
   port (
     -- CLIENT AXI-Stream Interface
-    s_core_tx_tdata  : in std_logic_vector(127 downto 0);
-    s_core_tx_tuser  : in std_logic_vector(1 downto 0);
-    s_core_tx_tkeep  : in std_logic_vector(15 downto 0);
-    s_core_tx_tlast  : in std_logic;
-    s_core_tx_tvalid : in std_logic;
-    s_core_tx_tready : out std_logic;
+    s_client_tx_tdata  : in std_logic_vector(CLIENT_TX_WIDTH_BYTES * 8 - 1 downto 0);
+    s_client_tx_tuser  : in std_logic_vector(1 downto 0);
+    s_client_tx_tkeep  : in std_logic_vector(CLIENT_TX_WIDTH_BYTES - 1 downto 0);
+    s_client_tx_tlast  : in std_logic;
+    s_client_tx_tvalid : in std_logic;
+    s_client_tx_tready : out std_logic;
 
-    m_core_rx_tdata  : out std_logic_vector(RX_WIDTH_BYTES * 8 - 1 downto 0);
-    m_core_rx_tuser  : out std_logic_vector(1 downto 0);
-    m_core_rx_tkeep  : out std_logic_vector(RX_WIDTH_BYTES - 1 downto 0);
-    m_core_rx_tlast  : out std_logic;
-    m_core_rx_tvalid : out std_logic;
-    m_core_rx_tready : in std_logic;
+    m_client_rx_tdata  : out std_logic_vector(CLIENT_RX_WIDTH_BYTES * 8 - 1 downto 0);
+    m_client_rx_tuser  : out std_logic_vector(1 downto 0);
+    m_client_rx_tkeep  : out std_logic_vector(CLIENT_RX_WIDTH_BYTES - 1 downto 0);
+    m_client_rx_tlast  : out std_logic;
+    m_client_rx_tvalid : out std_logic;
+    m_client_rx_tready : in std_logic;
+
+    -- SERVER AXI-Stream Interface
+    s_server_tx_tdata  : in std_logic_vector(SERVER_TX_WIDTH_BYTES * 8 - 1 downto 0);
+    s_server_tx_tuser  : in std_logic_vector(1 downto 0);
+    s_server_tx_tkeep  : in std_logic_vector(SERVER_TX_WIDTH_BYTES - 1 downto 0);
+    s_server_tx_tlast  : in std_logic;
+    s_server_tx_tvalid : in std_logic;
+    s_server_tx_tready : out std_logic;
+
+    m_server_rx_tdata  : out std_logic_vector(SERVER_RX_WIDTH_BYTES * 8 - 1 downto 0);
+    m_server_rx_tuser  : out std_logic_vector(1 downto 0);
+    m_server_rx_tkeep  : out std_logic_vector(SERVER_RX_WIDTH_BYTES - 1 downto 0);
+    m_server_rx_tlast  : out std_logic;
+    m_server_rx_tvalid : out std_logic;
+    m_server_rx_tready : in std_logic;
 
     -- MAC AXI tream Interface
     m_intf_tx_tdata  : out std_logic_vector(127 downto 0);
@@ -96,12 +114,23 @@ architecture wrapper of udp_client is
   -- A request to add support for them has been logged, but it has not yet been scheduled.
   constant CLK_FREQUENCY_G : real := 125000000.0;
 
-  signal recoreRxAxisMaster : AxiStreamMasterType; -- data to be transmitted
-  signal recoreRxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
-  signal coreRxAxisMaster   : AxiStreamMasterType; -- data to be transmitted
-  signal coreRxAxisSlave    : AxiStreamSlaveType; -- AXI-Stream ready
-  signal coreTxAxisMaster   : AxiStreamMasterType; -- received data
-  signal coreTxAxisSlave    : AxiStreamSlaveType; -- AXI-Stream ready
+  signal re_clientRxAxisMaster : AxiStreamMasterType; -- data to be transmitted
+  signal re_clientRxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
+  signal re_clientTxAxisMaster : AxiStreamMasterType; -- data to be transmitted
+  signal re_clientTxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
+  signal re_serverRxAxisMaster : AxiStreamMasterType; -- data to be transmitted
+  signal re_serverRxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
+  signal re_serverTxAxisMaster : AxiStreamMasterType; -- data to be transmitted
+  signal re_serverTxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
+
+  signal serverRxAxisMaster : AxiStreamMasterType; -- data to be transmitted
+  signal serverRxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
+  signal serverTxAxisMaster : AxiStreamMasterType; -- received data
+  signal serverTxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
+  signal clientRxAxisMaster : AxiStreamMasterType; -- data to be transmitted
+  signal clientRxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
+  signal clientTxAxisMaster : AxiStreamMasterType; -- received data
+  signal clientTxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
 
   signal intfTxAxisMaster : AxiStreamMasterType; -- IPv4 frames to be transmitted
   signal intfTxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
@@ -144,10 +173,37 @@ architecture wrapper of udp_client is
   signal s_axi_lite_rdata  : std_logic_vector(31 downto 0) := (others => '0'); -- Read data (32-bit example)
   signal s_axi_lite_rresp  : std_logic_vector(1 downto 0)  := (others => '0'); -- Read response (2-bit)
 
-  constant AXI_STREAM_16_INIT_C : AxiStreamConfigType := (
+  constant AXI_STREAM_SERVER_TX_C : AxiStreamConfigType := (
   -- TDEST_INTERLEAVE_C => true,
   TSTRB_EN_C    => false,
-  TDATA_BYTES_C => RX_WIDTH_BYTES,
+  TDATA_BYTES_C => SERVER_TX_WIDTH_BYTES,
+  TDEST_BITS_C  => 4,
+  TID_BITS_C    => 0,
+  TKEEP_MODE_C  => TKEEP_NORMAL_C,
+  TUSER_BITS_C  => 4,
+  TUSER_MODE_C  => TUSER_NORMAL_C);
+  constant AXI_STREAM_SERVER_RX_C : AxiStreamConfigType := (
+  -- TDEST_INTERLEAVE_C => true,
+  TSTRB_EN_C    => false,
+  TDATA_BYTES_C => SERVER_RX_WIDTH_BYTES,
+  TDEST_BITS_C  => 4,
+  TID_BITS_C    => 0,
+  TKEEP_MODE_C  => TKEEP_NORMAL_C,
+  TUSER_BITS_C  => 4,
+  TUSER_MODE_C  => TUSER_NORMAL_C);
+  constant AXI_STREAM_CLIENT_RX_C : AxiStreamConfigType := (
+  -- TDEST_INTERLEAVE_C => true,
+  TSTRB_EN_C    => false,
+  TDATA_BYTES_C => CLIENT_RX_WIDTH_BYTES,
+  TDEST_BITS_C  => 4,
+  TID_BITS_C    => 0,
+  TKEEP_MODE_C  => TKEEP_NORMAL_C,
+  TUSER_BITS_C  => 4,
+  TUSER_MODE_C  => TUSER_NORMAL_C);
+  constant AXI_STREAM_CLIENT_TX_C : AxiStreamConfigType := (
+  -- TDEST_INTERLEAVE_C => true,
+  TSTRB_EN_C    => false,
+  TDATA_BYTES_C => CLIENT_TX_WIDTH_BYTES,
   TDEST_BITS_C  => 4,
   TID_BITS_C    => 0,
   TKEEP_MODE_C  => TKEEP_NORMAL_C,
@@ -172,10 +228,15 @@ begin
     )
     port map
     (
-      coreRxAxisMaster => coreRxAxisMaster,
-      coreRxAxisSlave  => coreRxAxisSlave,
-      coreTxAxisMaster => coreTxAxisMaster,
-      coreTxAxisSlave  => coreTxAxisSlave,
+      clientRxAxisMaster => clientRxAxisMaster,
+      clientRxAxisSlave  => clientRxAxisSlave,
+      clientTxAxisMaster => clientTxAxisMaster,
+      clientTxAxisSlave  => clientTxAxisSlave,
+
+      serverRxAxisMaster => serverRxAxisMaster,
+      serverRxAxisSlave  => serverRxAxisSlave,
+      serverTxAxisMaster => serverTxAxisMaster,
+      serverTxAxisSlave  => serverTxAxisSlave,
 
       intfTxAxisMaster => intfTxAxisMaster,
       intfTxAxisSlave  => intfTxAxisSlave,
@@ -200,46 +261,107 @@ begin
       axiRst => not axi_rst
     );
 
-   AxiStreamResize_inst : entity surf.AxiStreamResize
-     generic map(
-       MASTER_AXI_CONFIG_G => AXI_STREAM_16_INIT_C ,
-       SLAVE_AXI_CONFIG_G  => AXI_STREAM_CONFIG_INIT_C
-     )
-     port map
-     (
+  SRXResize_inst : entity surf.AxiStreamResize
+    generic map(
+      MASTER_AXI_CONFIG_G => AXI_STREAM_SERVER_RX_C,
+      SLAVE_AXI_CONFIG_G  => AXI_STREAM_CONFIG_INIT_C
+    )
+    port map
+    (
 
-       sAxisMaster => coreRxAxisMaster,
-       sAxisSlave  => coreRxAxisSlave,
+      sAxisMaster => serverRxAxisMaster,
+      sAxisSlave  => serverRxAxisSlave,
 
-       -- Master Port
-       mAxisMaster => recoreRxAxisMaster,
-       mAxisSlave  => recoreRxAxisSlave,
+      -- Master Port
+      mAxisMaster => re_serverRxAxisMaster,
+      mAxisSlave  => re_serverRxAxisSlave,
 
-       axisClk => axi_clk,
-       axisRst => not axi_rst
-     );
+      axisClk => axi_clk,
+      axisRst => not axi_rst
+    );
+  STXResize_inst : entity surf.AxiStreamResize
+    generic map(
+      MASTER_AXI_CONFIG_G => AXI_STREAM_CONFIG_INIT_C,
+      SLAVE_AXI_CONFIG_G  => AXI_STREAM_SERVER_TX_C
+    )
+    port map
+    (
+
+      sAxisMaster => re_serverTxAxisMaster,
+      sAxisSlave  => re_serverTxAxisSlave,
+
+      -- Master Port
+      mAxisMaster => serverTxAxisMaster,
+      mAxisSlave  => serverTxAxisSlave,
+
+      axisClk => axi_clk,
+      axisRst => not axi_rst
+    );
+  CRXResize_inst : entity surf.AxiStreamResize
+    generic map(
+      MASTER_AXI_CONFIG_G => AXI_STREAM_CLIENT_RX_C,
+      SLAVE_AXI_CONFIG_G  => AXI_STREAM_CONFIG_INIT_C
+    )
+    port map
+    (
+
+      sAxisMaster => clientRxAxisMaster,
+      sAxisSlave  => clientRxAxisSlave,
+
+      -- Master Port
+      mAxisMaster => re_clientRxAxisMaster,
+      mAxisSlave  => re_clientRxAxisSlave,
+
+      axisClk => axi_clk,
+      axisRst => not axi_rst
+    );
+  CTXResize_inst : entity surf.AxiStreamResize
+    generic map(
+      MASTER_AXI_CONFIG_G => AXI_STREAM_CONFIG_INIT_C,
+      SLAVE_AXI_CONFIG_G  => AXI_STREAM_CLIENT_TX_C 
+    )
+    port map
+    (
+
+      sAxisMaster => re_clientTxAxisMaster,
+      sAxisSlave  => re_clientTxAxisSlave,
+
+      -- Master Port
+      mAxisMaster => clientTxAxisMaster,
+      mAxisSlave  => clientTxAxisSlave,
+
+      axisClk => axi_clk,
+      axisRst => not axi_rst
+    );
   -- Wire Surf axi-lite and axi-stream records to individual 
   -- APP <-> RTDI --
-  coreTxAxisMaster.tdata(s_core_tx_tdata'range) <= s_core_tx_tdata;
-  coreTxAxisMaster.tuser(s_core_tx_tuser'range) <= s_core_tx_tuser;
-  coreTxAxisMaster.tkeep(s_core_tx_tkeep'range) <= s_core_tx_tkeep;
-  coreTxAxisMaster.tlast                        <= s_core_tx_tlast;
-  coreTxAxisMaster.tvalid                       <= s_core_tx_tvalid;
-  s_core_tx_tready                              <= coreTxAxisSlave.tready;
+  re_serverTxAxisMaster.tdata(s_server_tx_tdata'range) <= s_server_tx_tdata;
+  re_serverTxAxisMaster.tuser(s_server_tx_tuser'range) <= s_server_tx_tuser;
+  re_serverTxAxisMaster.tkeep(s_server_tx_tkeep'range) <= s_server_tx_tkeep;
+  re_serverTxAxisMaster.tlast                          <= s_server_tx_tlast;
+  re_serverTxAxisMaster.tvalid                         <= s_server_tx_tvalid;
+  s_server_tx_tready                                   <= re_serverTxAxisSlave.tready;
 
-  --m_core_rx_tdata        <= coreRxAxisMaster.tdata(m_core_rx_tdata'range);
-  --m_core_rx_tuser        <= coreRxAxisMaster.tuser(m_core_rx_tuser'range);
-  --m_core_rx_tkeep        <= coreRxAxisMaster.tkeep(m_core_rx_tkeep'range);
-  --m_core_rx_tlast        <= coreRxAxisMaster.tlast;
-  --m_core_rx_tvalid       <= coreRxAxisMaster.tvalid;
-  --coreRxAxisSlave.tready <= m_core_rx_tready;
+  m_server_rx_tdata           <= re_serverRxAxisMaster.tdata(m_server_rx_tdata'range);
+  m_server_rx_tuser           <= re_serverRxAxisMaster.tuser(m_server_rx_tuser'range);
+  m_server_rx_tkeep           <= re_serverRxAxisMaster.tkeep(m_server_rx_tkeep'range);
+  m_server_rx_tlast           <= re_serverRxAxisMaster.tlast;
+  m_server_rx_tvalid          <= re_serverRxAxisMaster.tvalid;
+  re_serverRxAxisSlave.tready <= m_server_rx_tready;
 
-  m_core_rx_tdata          <= recoreRxAxisMaster.tdata(m_core_rx_tdata'range);
-  m_core_rx_tuser          <= recoreRxAxisMaster.tuser(m_core_rx_tuser'range);
-  m_core_rx_tkeep          <= recoreRxAxisMaster.tkeep(m_core_rx_tkeep'range);
-  m_core_rx_tlast          <= recoreRxAxisMaster.tlast;
-  m_core_rx_tvalid         <= recoreRxAxisMaster.tvalid;
-  recoreRxAxisSlave.tready <= m_core_rx_tready;
+  re_clientTxAxisMaster.tdata(s_client_tx_tdata'range) <= s_client_tx_tdata;
+  re_clientTxAxisMaster.tuser(s_client_tx_tuser'range) <= s_client_tx_tuser;
+  re_clientTxAxisMaster.tkeep(s_client_tx_tkeep'range) <= s_client_tx_tkeep;
+  re_clientTxAxisMaster.tlast                          <= s_client_tx_tlast;
+  re_clientTxAxisMaster.tvalid                         <= s_client_tx_tvalid;
+  s_client_tx_tready                                   <= re_clientTxAxisSlave.tready;
+
+  m_client_rx_tdata           <= re_clientRxAxisMaster.tdata(m_client_rx_tdata'range);
+  m_client_rx_tuser           <= re_clientRxAxisMaster.tuser(m_client_rx_tuser'range);
+  m_client_rx_tkeep           <= re_clientRxAxisMaster.tkeep(m_client_rx_tkeep'range);
+  m_client_rx_tlast           <= re_clientRxAxisMaster.tlast;
+  m_client_rx_tvalid          <= re_clientRxAxisMaster.tvalid;
+  re_clientRxAxisSlave.tready <= m_client_rx_tready;
 
   -- RTDI <-> MAC --
   m_intf_tx_tdata        <= intfTxAxisMaster.tdata(m_intf_tx_tdata'range);

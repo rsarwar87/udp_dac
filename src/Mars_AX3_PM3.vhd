@@ -50,8 +50,8 @@ entity Mars_AX3_PM3 is
     -- LED
     LED : out std_logic_vector(3 downto 0);
 
-    PCS_ACK  : out std_logic;
-    PCS_SENT : in std_logic;
+    DATA_ACK  : out std_logic;
+    DATA_SENT : in std_logic;
 
     ADDRESS : in std_logic_vector(7 downto 0);
 
@@ -69,8 +69,9 @@ entity Mars_AX3_PM3 is
     FMC_DAC_LDn   : out std_logic_vector(3 downto 0);
 
     -- Gigabit Ethernet Interface
-    ETH_MDIO  : inout std_logic;
-    ETH_MDC   : out std_logic;
+    ETH_MDIO : inout std_logic;
+    ETH_MDC  : out std_logic;
+
     ETH_INT_N : in std_logic;
     ETH_RST_N : out std_logic;
 
@@ -92,9 +93,9 @@ architecture rtl of Mars_AX3_PM3 is
   signal MDIO_mdio_o : std_logic := '0';
   signal MDIO_mdio_t : std_logic := '0';
 
-  signal clk125, clk25, clkfb           : std_logic;
-  signal clk125b, clk25b, clkfbb        : std_logic;
-  signal rst150_n, rst25_n, Rst, locked : std_logic;
+  signal clk50 ,clk125, clk25, clkfb, clk2: std_logic;
+  signal clk125b, clk25b, clkfbb, clk2b   : std_logic;
+  signal rst150_n, rst25_n, Rst, locked   : std_logic;
 
   signal gmii_rxd   : std_logic_vector(7 downto 0);
   signal gmii_rx_dv : std_logic;
@@ -124,21 +125,37 @@ architecture rtl of Mars_AX3_PM3 is
   signal an_restart_config       : std_logic                     := '0';
   signal an_interrupt            : std_logic                     := '0';
 
-  signal s_core_tx_tdata  : std_logic_vector(127 downto 0) := (others => '0');
-  signal s_core_tx_tuser  : std_logic_vector(1 downto 0)   := (others => '0');
-  signal s_core_tx_tkeep  : std_logic_vector(15 downto 0)  := (others => '0');
-  signal s_core_tx_tlast  : std_logic                      := '0';
-  signal s_core_tx_tvalid : std_logic                      := '0';
-  signal s_core_tx_tready : std_logic                      := '0';
+  signal s_client_tx_tdata  : std_logic_vector(31 downto 0) := (others => '0');
+  signal s_client_tx_tuser  : std_logic_vector(1 downto 0)  := (others => '0');
+  signal s_client_tx_tkeep  : std_logic_vector(3 downto 0)  := (others => '1');
+  signal s_client_tx_tlast  : std_logic                     := '0';
+  signal s_client_tx_tvalid : std_logic                     := '0';
+  signal s_client_tx_tready : std_logic                     := '0';
 
-  signal m_core_rx_tdata  : std_logic_vector(15 downto 0);
-  signal m_core_rx_tuser  : std_logic_vector(1 downto 0);
-  signal m_core_rx_tkeep  : std_logic_vector(1 downto 0);
-  signal m_core_rx_tlast  : std_logic;
-  signal m_core_rx_tvalid : std_logic;
-  signal m_core_rx_tready : std_logic;
+  signal m_client_rx_tdata  : std_logic_vector(127 downto 0);
+  signal m_client_rx_tuser  : std_logic_vector(1 downto 0);
+  signal m_client_rx_tkeep  : std_logic_vector(15 downto 0);
+  signal m_client_rx_tlast  : std_logic;
+  signal m_client_rx_tvalid : std_logic;
+  signal m_client_rx_tready : std_logic;
 
-  signal send_dac : std_logic_vector(3 downto 0);
+  signal s_server_tx_tdata  : std_logic_vector(79 downto 0) := (others => '0');
+  signal s_server_tx_tuser  : std_logic_vector(1 downto 0)  := (others => '0');
+  signal s_server_tx_tkeep  : std_logic_vector(9 downto 0)  := (others => '1');
+  signal s_server_tx_tlast  : std_logic                     := '0';
+  signal s_server_tx_tvalid : std_logic                     := '0';
+  signal s_server_tx_tready : std_logic                     := '0';
+
+  signal m_server_rx_tdata  : std_logic_vector(15 downto 0);
+  signal m_server_rx_tuser  : std_logic_vector(1 downto 0);
+  signal m_server_rx_tkeep  : std_logic_vector(1 downto 0);
+  signal m_server_rx_tlast  : std_logic;
+  signal m_server_rx_tvalid : std_logic;
+  signal m_server_rx_tready : std_logic;
+
+  signal send_dac   : std_logic_vector(3 downto 0);
+  signal send_trig  : std_logic;
+  signal send_trig2 : std_logic;
 
   -- MAC AXI tream Interface
   signal m_mac_tx_tdata  : std_logic_vector(127 downto 0);
@@ -161,10 +178,24 @@ architecture rtl of Mars_AX3_PM3 is
   signal remote_port : std_logic_vector(15 downto 0) := x"cc01";
   signal remote_ip   : std_logic_vector(31 downto 0) := x"abbc0011";
   signal remote_mac  : std_logic_vector(47 downto 0) := x"ccfeaabbc001";
+  signal Eth_status         : std_logic;
+  signal conversion_running : std_logic;
+  signal error_code         : std_logic_vector(2 downto 0);
 begin
+  Ethernet_MDIO_Interface_inst : entity work.Ethernet_MDIO_Interface
+    port map
+    (
+      clk_2MHz           => clk2,
+      MDIO               => ETH_MDIO,
+      Eth_status         => eth_status,
+      conversion_running => conversion_running,
+      error_code         => error_code
+    );
+  ETH_MDC <= clk2;
+
   local_mac(15 downto 8) <= ADDRESS;
   local_mac(7 downto 0)  <= ADDRESS;
-  local_ip(7 downto 0)  <= ADDRESS;
+  local_ip(7 downto 0)   <= ADDRESS;
 
   --s_core_tx_tdata  <= m_core_rx_tdata;
   --s_core_tx_tuser  <= m_core_rx_tuser;
@@ -182,11 +213,11 @@ begin
       eth_clk         => clk125,
       rst_n           => rst150_n,
       eth_rst_n       => rst25_n,
-      s_udp_rx_tdata  => m_core_rx_tdata(15 downto 0),
-      s_udp_rx_tkeep  => m_core_rx_tkeep(1 downto 0),
-      s_udp_rx_tlast  => m_core_rx_tlast,
-      s_udp_rx_tvalid => m_core_rx_tvalid,
-      s_udp_rx_tready => m_core_rx_tready,
+      s_udp_rx_tdata  => m_server_rx_tdata(15 downto 0),
+      s_udp_rx_tkeep  => m_server_rx_tkeep(1 downto 0),
+      s_udp_rx_tlast  => m_server_rx_tlast,
+      s_udp_rx_tvalid => m_server_rx_tvalid,
+      s_udp_rx_tready => m_server_rx_tready,
       update          => send_dac,
       dac_out_0       => dac_data(0),
       dac_out_1       => dac_data(1),
@@ -205,25 +236,39 @@ begin
       SERVER_EN_G    => true,
       SERVER_PORTS_G => 32101,
       -- UDP Client Generics
-      RX_WIDTH_BYTES  => 2,
-      CLIENT_EN_G     => false,
-      CLIENT_PORTS_G  => 32100,
-      CLIENT_ARP_EN_G => true
+      SERVER_RX_WIDTH_BYTES => 2,
+      SERVER_TX_WIDTH_BYTES => 10,
+      CLIENT_EN_G           => true,
+      CLIENT_PORTS_G        => 32100,
+      CLIENT_ARP_EN_G       => true
     )
     port map
     (
-      s_core_tx_tdata  => s_core_tx_tdata,
-      s_core_tx_tuser  => s_core_tx_tuser,
-      s_core_tx_tkeep  => s_core_tx_tkeep,
-      s_core_tx_tlast  => s_core_tx_tlast,
-      s_core_tx_tvalid => s_core_tx_tvalid,
-      s_core_tx_tready => s_core_tx_tready,
-      m_core_rx_tdata  => m_core_rx_tdata,
-      m_core_rx_tuser  => m_core_rx_tuser,
-      m_core_rx_tkeep  => m_core_rx_tkeep,
-      m_core_rx_tlast  => m_core_rx_tlast,
-      m_core_rx_tvalid => m_core_rx_tvalid,
-      m_core_rx_tready => m_core_rx_tready,
+      s_client_tx_tdata  => m_client_rx_tdata,
+      s_client_tx_tuser  => m_client_rx_tuser,
+      s_client_tx_tkeep  => m_client_rx_tkeep,
+      s_client_tx_tlast  => m_client_rx_tlast,
+      s_client_tx_tvalid => m_client_rx_tvalid,
+      s_client_tx_tready => m_client_rx_tready,
+      m_client_rx_tdata  => m_client_rx_tdata,
+      m_client_rx_tuser  => m_client_rx_tuser,
+      m_client_rx_tkeep  => m_client_rx_tkeep,
+      m_client_rx_tlast  => m_client_rx_tlast,
+      m_client_rx_tvalid => m_client_rx_tvalid,
+      m_client_rx_tready => m_client_rx_tready,
+
+      s_server_tx_tdata  => s_server_tx_tdata,
+      s_server_tx_tuser  => s_server_tx_tuser,
+      s_server_tx_tkeep  => s_server_tx_tkeep,
+      s_server_tx_tlast  => s_server_tx_tlast,
+      s_server_tx_tvalid => s_server_tx_tvalid,
+      s_server_tx_tready => s_server_tx_tready,
+      m_server_rx_tdata  => m_server_rx_tdata,
+      m_server_rx_tuser  => m_server_rx_tuser,
+      m_server_rx_tkeep  => m_server_rx_tkeep,
+      m_server_rx_tlast  => m_server_rx_tlast,
+      m_server_rx_tvalid => m_server_rx_tvalid,
+      m_server_rx_tready => m_server_rx_tready,
 
       m_intf_tx_tdata  => m_mac_tx_tdata,
       m_intf_tx_tuser  => m_mac_tx_tuser,
@@ -356,13 +401,13 @@ begin
   MMCME2_BASE_inst : MMCME2_BASE
   generic map(
     BANDWIDTH       => "OPTIMIZED", -- Jitter programming (OPTIMIZED, HIGH, LOW)
-    CLKFBOUT_MULT_F => 20.0, -- Multiply value for all CLKOUT (2.000-64.000).
+    CLKFBOUT_MULT_F => 5.0, -- Multiply value for all CLKOUT (2.000-64.000).
     CLKFBOUT_PHASE  => 0.0, -- Phase offset in degrees of CLKFB (-360.000-360.000).
-    CLKIN1_PERIOD   => 20.0, -- Input clock period in ns to ps resolution (i.e. 33.333 is 30 MHz).
+    CLKIN1_PERIOD   => 5.0, -- Input clock period in ns to ps resolution (i.e. 33.333 is 30 MHz).
     -- CLKOUT0_DIVIDE - CLKOUT6_DIVIDE: Divide amount for each CLKOUT (1-128)
-    CLKOUT1_DIVIDE   => 8,
-    CLKOUT2_DIVIDE   => 40,
-    CLKOUT3_DIVIDE   => 1,
+    CLKOUT1_DIVIDE   => 2,
+    CLKOUT2_DIVIDE   => 10,
+    CLKOUT3_DIVIDE   => 125,
     CLKOUT4_DIVIDE   => 1,
     CLKOUT5_DIVIDE   => 1,
     CLKOUT6_DIVIDE   => 1,
@@ -395,7 +440,7 @@ begin
     CLKOUT0B => open, -- 1-bit output: Inverted CLKOUT0
     CLKOUT1  => clk25b, -- 1-bit output: CLKOUT1
     CLKOUT1B => open, -- 1-bit output: Inverted CLKOUT1
-    CLKOUT2  => open, -- 1-bit output: CLKOUT2
+    CLKOUT2  => clk2, -- 1-bit output: CLKOUT2
     CLKOUT2B => open, -- 1-bit output: Inverted CLKOUT2
     CLKOUT3  => open, -- 1-bit output: CLKOUT3
     CLKOUT3B => open, -- 1-bit output: Inverted CLKOUT3
@@ -408,29 +453,71 @@ begin
     -- Status Ports: 1-bit (each) output: MMCM status ports
     LOCKED => locked, -- 1-bit output: LOCK
     -- Clock Inputs: 1-bit (each) input: Clock input
-    CLKIN1 => CLK50_R, -- 1-bit input: Clock
+    CLKIN1 => clk50, -- 1-bit input: Clock
     -- Control Ports: 1-bit (each) input: MMCM control ports
     PWRDWN => '0', -- 1-bit input: Power-down
     RST    => Rst, -- 1-bit input: Reset
     -- Feedback Clocks: 1-bit (each) input: Clock feedback ports
     CLKFBIN => clkfbb -- 1-bit input: Feedback clock
   );
-  Rst <= not Rst_N;
+  Rst       <= not Rst_N;
+  send_trig <= send_dac(0) or send_dac(1) or send_dac(2) or send_dac(3);
+  xpm_cdc_pulse_inst : xpm_cdc_pulse
+  generic map(
+    DEST_SYNC_FF   => 4, -- DECIMAL; range: 2-10
+    INIT_SYNC_FF   => 0, -- DECIMAL; 0=disable simulation init values, 1=enable simulation init values
+    REG_OUTPUT     => 0, -- DECIMAL; 0=disable registered output, 1=enable registered output
+    RST_USED       => 0, -- DECIMAL; 0=no reset, 1=implement reset
+    SIM_ASSERT_CHK => 0 -- DECIMAL; 0=disable simulation messages, 1=enable simulation messages
+  )
+  port map
+  (
+    dest_pulse => send_trig2, -- 1-bit output: Outputs a pulse the size of one dest_clk period when a pulse
+    -- transfer is correctly initiated on src_pulse input. This output is
+    -- combinatorial unless REG_OUTPUT is set to 1.
+
+    dest_clk  => clk125, -- 1-bit input: Destination clock.
+    src_clk   => clk25, -- 1-bit input: Source clock.
+    src_pulse => send_trig, -- 1-bit input: Rising edge of this signal initiates a pulse transfer to the
+    -- destination clock domain. The minimum gap between each pulse transfer must
+    -- be at the minimum 2*(larger(src_clk period, dest_clk period)). This is
+    -- measured between the falling edge of a src_pulse to the rising edge of the
+    -- next src_pulse. This minimum gap will guarantee that each rising edge of
+    -- src_pulse will generate a pulse the size of one dest_clk period in the
+    -- destination clock domain. When RST_USED = 1, pulse transfers will not be
+    -- guaranteed while src_rst and/or dest_rst are asserted.
+    dest_rst => not rst150_n, -- 1-bit input: Destination clock.
+    src_rst  => not rst25_n -- 1-bit input: optional; required when RST_USED = 1
+  );
+
+  pulse_train_inst : entity work.pulse_train
+    generic map(
+      CYCLES   => 1250000,
+      INVERTED => '0'
+    )
+    port map
+    (
+      clk         => clk25,
+      en          => '1',
+      trigger_in  => send_trig,
+      trigger_out => DATA_ACK
+    );
+
   process (clk125)
   begin
     if rising_edge(clk125) then
-      if FMC_DAC_SDO(0) = '1' then
-        s_core_tx_tdata  <= (others => locked);
-        s_core_tx_tuser  <= (others => '0');
-        s_core_tx_tkeep  <= (others => '0');
-        s_core_tx_tlast  <= '0';
-        s_core_tx_tvalid <= '0';
+      if send_trig2 = '1' then
+        s_server_tx_tdata  <= x"AA" & ADDRESS & dac_data(0) & dac_data(1) & dac_data(2) & dac_data(3);
+        s_server_tx_tuser  <= (others => '0');
+        s_server_tx_tkeep  <= (others => '1');
+        s_server_tx_tlast  <= '1';
+        s_server_tx_tvalid <= '1';
       else
-        s_core_tx_tdata  <= (others => locked);
-        s_core_tx_tuser  <= (others => '1');
-        s_core_tx_tkeep  <= (others => '1');
-        s_core_tx_tlast  <= '1';
-        s_core_tx_tvalid <= '1';
+        s_server_tx_tdata  <= (others => '0');
+        s_server_tx_tuser  <= (others => '0');
+        s_server_tx_tkeep  <= (others => '1');
+        s_server_tx_tlast  <= '0';
+        s_server_tx_tvalid <= '0';
       end if;
     end if;
   end process;
@@ -470,15 +557,20 @@ begin
 
   FMC_DAC_RSTn <= locked;
   ETH_RST_N    <= locked;
-  ETH_MDC      <= '0';
 
-  clk150_inst : BUFG
+  clk2_inst : BUFG
+  port map
+  (
+    O => clk2b, -- 1-bit output: Clock output
+    I => clk2 -- 1-bit input: Clock input
+  );
+  clk125_inst : BUFG
   port map
   (
     O => clk125, -- 1-bit output: Clock output
     I => clk125b -- 1-bit input: Clock input
   );
-  clk2_inst : BUFG
+  clk24_inst : BUFG
   port map
   (
     O => clk25, -- 1-bit output: Clock output
@@ -490,14 +582,20 @@ begin
     O => clkfbb, -- 1-bit output: Clock output
     I => clkfb -- 1-bit input: Clock input
   );
+  BUFG50_inst : BUFG
+  port map
+  (
+    O => clk50, -- 1-bit output: Clock output
+    I => CLK50_R -- 1-bit input: Clock input
+  );
 
-  mdio_MDIO_iobuf : component IOBUF
-    port map
-    (
-      I  => MDIO_mdio_o,
-      IO => ETH_MDIO,
-      O  => MDIO_mdio_i,
-      T  => MDIO_mdio_t
-    );
+--  mdio_MDIO_iobuf : component IOBUF
+--    port map
+--    (
+--      I  => MDIO_mdio_o,
+--      IO => ETH_MDIO,
+--      O  => MDIO_mdio_i,
+--      T  => MDIO_mdio_t
+--    );
 
   end rtl;
