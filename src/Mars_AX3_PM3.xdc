@@ -68,21 +68,21 @@ set_property -dict {PACKAGE_PIN D8   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_
 set_property -dict {PACKAGE_PIN K3   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_SYNCn[0]}]
 set_property -dict {PACKAGE_PIN R7   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_LDn[0]}]
 
-set_property -dict {PACKAGE_PIN P4   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_RANGE[1]}]
+set_property -dict {PACKAGE_PIN P3   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_RANGE[1]}]
 set_property -dict {PACKAGE_PIN P2   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_SDO[1]}]
 set_property -dict {PACKAGE_PIN M4   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_SDI[1]}]
 set_property -dict {PACKAGE_PIN C2   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_SCK[1]}]
 set_property -dict {PACKAGE_PIN F4   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_SYNCn[1]}]
 set_property -dict {PACKAGE_PIN U4   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_LDn[1]}]
 
-set_property -dict {PACKAGE_PIN M6   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_RANGE[2]}]
+set_property -dict {PACKAGE_PIN N6   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_RANGE[2]}]
 set_property -dict {PACKAGE_PIN R1   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_SDO[2]}]
 set_property -dict {PACKAGE_PIN N2   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_SDI[2]}]
 set_property -dict {PACKAGE_PIN E7   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_SCK[2]}]
 set_property -dict {PACKAGE_PIN E2   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_SYNCn[2]}]
 set_property -dict {PACKAGE_PIN R8   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_LDn[2]}]
 
-set_property -dict {PACKAGE_PIN L6   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_RANGE[3]}]
+set_property -dict {PACKAGE_PIN L5   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_RANGE[3]}]
 set_property -dict {PACKAGE_PIN U1   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_SDO[3]}]
 set_property -dict {PACKAGE_PIN M3   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_SDI[3]}]
 set_property -dict {PACKAGE_PIN F1   IOSTANDARD LVCMOS25  } [get_ports {FMC_DAC_SCK[3]}]
@@ -99,23 +99,14 @@ set_property -dict {PACKAGE_PIN N17   IOSTANDARD LVCMOS25  } [get_ports {I2C_SCL
 set_property -dict {PACKAGE_PIN P18   IOSTANDARD LVCMOS25  } [get_ports {I2C_SDA}]
 
 # LED
-set_property SLEW SLOW [get_ports LED[0]]
-set_property SLEW SLOW [get_ports LED[1]]
-set_property SLEW SLOW [get_ports LED[2]]
-set_property SLEW SLOW [get_ports LED[3]]
 set_property -dict {PACKAGE_PIN M16   IOSTANDARD LVCMOS25  } [get_ports {LED[0]}]
 set_property -dict {PACKAGE_PIN M17   IOSTANDARD LVCMOS25  } [get_ports {LED[1]}]
 set_property -dict {PACKAGE_PIN L18   IOSTANDARD LVCMOS25  } [get_ports {LED[2]}]
 set_property -dict {PACKAGE_PIN M18   IOSTANDARD LVCMOS25  } [get_ports {LED[3]}]
+set_property SLEW SLOW [get_ports LED*]
 
 
 # Gigabit Ethernet Interface
-set_property SLEW FAST [get_ports ETH_TXC]
-set_property SLEW FAST [get_ports ETH_TX_CTL]
-set_property SLEW FAST [get_ports {ETH_TXD[0]}]
-set_property SLEW FAST [get_ports {ETH_TXD[1]}]
-set_property SLEW FAST [get_ports {ETH_TXD[2]}]
-set_property SLEW FAST [get_ports {ETH_TXD[3]}]
 set_property -dict {PACKAGE_PIN P14   IOSTANDARD LVCMOS25  } [get_ports {ETH_MDC}]
 set_property -dict {PACKAGE_PIN U16   IOSTANDARD LVCMOS25  } [get_ports {ETH_RXD[0]}]
 set_property -dict {PACKAGE_PIN V17   IOSTANDARD LVCMOS25  } [get_ports {ETH_RXD[1]}]
@@ -132,6 +123,12 @@ set_property -dict {PACKAGE_PIN T15   IOSTANDARD LVCMOS25  } [get_ports {ETH_INT
 set_property -dict {PACKAGE_PIN M13   IOSTANDARD LVCMOS25  } [get_ports {ETH_RST_N}]
 set_property -dict {PACKAGE_PIN R16   IOSTANDARD LVCMOS25  } [get_ports {ETH_RX_CTL}]
 set_property -dict {PACKAGE_PIN T16   IOSTANDARD LVCMOS25  } [get_ports {ETH_TX_CTL}]
+set_property SLEW FAST [get_ports ETH_TXC]
+set_property SLEW FAST [get_ports ETH_TX_CTL]
+set_property SLEW FAST [get_ports {ETH_TXD[0]}]
+set_property SLEW FAST [get_ports {ETH_TXD[1]}]
+set_property SLEW FAST [get_ports {ETH_TXD[2]}]
+set_property SLEW FAST [get_ports {ETH_TXD[3]}]
 
 
 # Rst_N
@@ -140,3 +137,5 @@ set_property -dict {PACKAGE_PIN N15   IOSTANDARD LVCMOS25  } [get_ports {Rst_N}]
 # UART
 set_property -dict {PACKAGE_PIN B2    IOSTANDARD LVCMOS25  } [get_ports {UART_RXD}]
 set_property -dict {PACKAGE_PIN B3    IOSTANDARD LVCMOS25  } [get_ports {UART_TXD}]
+
+set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets CLK50_R_IBUF]
