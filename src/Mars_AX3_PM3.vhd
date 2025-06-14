@@ -92,9 +92,9 @@ architecture rtl of Mars_AX3_PM3 is
   signal MDIO_mdio_o : std_logic := '0';
   signal MDIO_mdio_t : std_logic := '0';
 
-  signal clk125, clk2, clkfb           : std_logic;
-  signal clk125b, clk2b, clkfbb        : std_logic;
-  signal rst150_n, rst2_n, Rst, locked : std_logic;
+  signal clk125, clk25, clkfb           : std_logic;
+  signal clk125b, clk25b, clkfbb        : std_logic;
+  signal rst150_n, rst25_n, Rst, locked : std_logic;
 
   signal gmii_rxd   : std_logic_vector(7 downto 0);
   signal gmii_rx_dv : std_logic;
@@ -124,12 +124,12 @@ architecture rtl of Mars_AX3_PM3 is
   signal an_restart_config       : std_logic                     := '0';
   signal an_interrupt            : std_logic                     := '0';
 
-  signal s_core_tx_tdata  : std_logic_vector(15 downto 0);
-  signal s_core_tx_tuser  : std_logic_vector(1 downto 0);
-  signal s_core_tx_tkeep  : std_logic_vector(1 downto 0);
-  signal s_core_tx_tlast  : std_logic;
-  signal s_core_tx_tvalid : std_logic;
-  signal s_core_tx_tready : std_logic;
+  signal s_core_tx_tdata  : std_logic_vector(127 downto 0) := (others => '0');
+  signal s_core_tx_tuser  : std_logic_vector(1 downto 0)   := (others => '0');
+  signal s_core_tx_tkeep  : std_logic_vector(15 downto 0)  := (others => '0');
+  signal s_core_tx_tlast  : std_logic                      := '0';
+  signal s_core_tx_tvalid : std_logic                      := '0';
+  signal s_core_tx_tready : std_logic                      := '0';
 
   signal m_core_rx_tdata  : std_logic_vector(15 downto 0);
   signal m_core_rx_tuser  : std_logic_vector(1 downto 0);
@@ -170,28 +170,28 @@ begin
   --s_core_tx_tvalid <= m_core_rx_tvalid;
   --m_core_rx_tready <= s_core_tx_tready;
   decoder : entity work.udp_packect_decoder
-  generic map(
-    START_ADDRESS => 110
-  )
-  port map
-  (
-    clk             => clk2,
-    eth_clk         => clk125,
-    rst_n           => rst150_n,
-    eth_rst_n       => rst2_n,
-    s_udp_rx_tdata  => m_core_rx_tdata,
-    s_udp_rx_tkeep  => m_core_rx_tkeep,
-    s_udp_rx_tlast  => m_core_rx_tlast,
-    s_udp_rx_tvalid => m_core_rx_tvalid,
-    s_udp_rx_tready => m_core_rx_tready,
-    update          => send_dac,
-    dac_out_0       => dac_data(0),
-    dac_out_1       => dac_data(1),
-    dac_out_2       => dac_data(2),
-    dac_out_3       => dac_data(3),
-    led             => led,
-    ADDRESS         => ADDRESS
-  );
+    generic map(
+      START_ADDRESS => 110
+    )
+    port map
+    (
+      clk             => clk25,
+      eth_clk         => clk125,
+      rst_n           => rst150_n,
+      eth_rst_n       => rst25_n,
+      s_udp_rx_tdata  => m_core_rx_tdata,
+      s_udp_rx_tkeep  => m_core_rx_tkeep,
+      s_udp_rx_tlast  => m_core_rx_tlast,
+      s_udp_rx_tvalid => m_core_rx_tvalid,
+      s_udp_rx_tready => m_core_rx_tready,
+      update          => send_dac,
+      dac_out_0       => dac_data(0),
+      dac_out_1       => dac_data(1),
+      dac_out_2       => dac_data(2),
+      dac_out_3       => dac_data(3),
+      led             => led,
+      ADDRESS         => ADDRESS
+    );
 
   udp : entity work.udp_client
     generic map(
@@ -244,6 +244,7 @@ begin
       axi_clk       => clk125,
       axi_rst       => rst150_n
     );
+  gth_resetdone <= locked;
   mac : entity work.ethernet_mac
     generic map(
       IS_10G        => false,
@@ -268,7 +269,7 @@ begin
       gth_status_vector => gth_status_vector,
       gth_reset_tx_user => gth_reset_tx_user,
       gth_reset_rx_user => gth_reset_rx_user,
-      gth_resetdone     => PCS_SENT,
+      gth_resetdone     => gth_resetdone,
 
       an_configuration_vector => an_configuration_vector,
       an_adv_config_vector    => an_adv_config_vector,
@@ -311,7 +312,6 @@ begin
       m_core_rx_tlast  => s_mac_rx_tlast,
       m_core_rx_tvalid => s_mac_rx_tvalid,
       m_core_rx_tready => s_mac_rx_tready
-
     );
 
   rgmii_to_gmii_rx_inst : entity work.rgmii_to_gmii_rx
@@ -324,7 +324,6 @@ begin
       rgmii_rxd    => ETH_RXD,
       rgmii_rx_ctl => ETH_RX_CTL,
       rgmii_rx_clk => ETH_RXC
-
     );
   gmmi2rgmii_inst : entity work.gmii_to_rgmii_tx
     port map
@@ -338,15 +337,14 @@ begin
       rgmii_txd    => ETH_TXD,
       rgmii_tx_ctl => ETH_TX_CTL,
       rgmii_tx_clk => ETH_TXC
-
     );
 
   dac_loop : for i in 0 to 3 generate
     dac_inist : entity work.dac_ad5760
       port map
       (
-        sys_clk  => clk2,
-        sys_rstn => rst2_n,
+        sys_clk  => clk25,
+        sys_rstn => rst25_n,
 
         trigger  => send_dac(i),
         dac_data => dac_data(i),
@@ -356,7 +354,6 @@ begin
         dac_syncn => FMC_DAC_SYNCn(i),
         dac_ldn   => FMC_DAC_LDn(i)
       );
-
   end generate;
 
   MMCME2_BASE_inst : MMCME2_BASE
@@ -399,7 +396,7 @@ begin
     -- Clock Outputs: 1-bit (each) output: User configurable clock outputs
     CLKOUT0  => clk125b, -- 1-bit output: CLKOUT0
     CLKOUT0B => open, -- 1-bit output: Inverted CLKOUT0
-    CLKOUT1  => clk2b, -- 1-bit output: CLKOUT1
+    CLKOUT1  => clk25b, -- 1-bit output: CLKOUT1
     CLKOUT1B => open, -- 1-bit output: Inverted CLKOUT1
     CLKOUT2  => open, -- 1-bit output: CLKOUT2
     CLKOUT2B => open, -- 1-bit output: Inverted CLKOUT2
@@ -422,6 +419,24 @@ begin
     CLKFBIN => clkfbb -- 1-bit input: Feedback clock
   );
   Rst <= not Rst_N;
+  process (clk125)
+  begin
+    if rising_edge(clk125) then
+      if locked = '1' then
+        s_core_tx_tdata  <= (others => '0');
+        s_core_tx_tuser  <= (others => '0');
+        s_core_tx_tkeep  <= (others => '0');
+        s_core_tx_tlast  <= '0';
+        s_core_tx_tvalid <= '0';
+      else
+        s_core_tx_tdata  <= (others => '1');
+        s_core_tx_tuser  <= (others => '1');
+        s_core_tx_tkeep  <= (others => '1');
+        s_core_tx_tlast  <= '1';
+        s_core_tx_tvalid <= '1';
+      end if;
+    end if;
+  end process;
 
   rst2_inst : xpm_cdc_async_rst
   generic map(
@@ -431,12 +446,12 @@ begin
   )
   port map
   (
-    dest_arst => rst2_n, -- 1-bit output: src_arst asynchronous reset signal synchronized to destination
+    dest_arst => rst25_n, -- 1-bit output: src_arst asynchronous reset signal synchronized to destination
     -- clock domain. This output is registered. NOTE: Signal asserts asynchronously
     -- but deasserts synchronously to dest_clk. Width of the reset signal is at least
     -- (DEST_SYNC_FF*dest_clk) period.
 
-    dest_clk => clk2, -- 1-bit input: Destination clock.
+    dest_clk => clk25, -- 1-bit input: Destination clock.
     src_arst => Rst_N -- 1-bit input: Source asynchronous reset signal.
   );
   rst150_inst : xpm_cdc_async_rst
@@ -469,8 +484,8 @@ begin
   clk2_inst : BUFG
   port map
   (
-    O => clk2, -- 1-bit output: Clock output
-    I => clk2b -- 1-bit input: Clock input
+    O => clk25, -- 1-bit output: Clock output
+    I => clk25b -- 1-bit input: Clock input
   );
   BUFG_inst : BUFG
   port map

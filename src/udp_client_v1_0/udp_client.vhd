@@ -29,18 +29,16 @@ use surf.EthMacPkg.all;
 
 entity udp_client is
   generic (
-    SIMULATION_G               : boolean  := false;
-    
-      
-      SERVER_EN_G         : boolean               := true;
-      SERVER_PORTS_G      : positive              := 32101;
-      -- UDP Client Generics
-      CLIENT_EN_G         : boolean               := false;
-      CLIENT_PORTS_G      : positive              := 32100;
-      CLIENT_ARP_EN_G     : boolean               := true;
-      
-    USE_STATIC_REMOTE_CONFIG_G : boolean  := false;
-    USE_STATIC_LOCAL_CONFIG_G  : boolean  := false
+    SIMULATION_G   : boolean  := false;
+    SERVER_EN_G    : boolean  := true;
+    SERVER_PORTS_G : positive := 32101;
+    -- UDP Client Generics
+    CLIENT_EN_G     : boolean  := false;
+    CLIENT_PORTS_G  : positive := 32100;
+    CLIENT_ARP_EN_G : boolean  := true;
+
+    USE_STATIC_REMOTE_CONFIG_G : boolean := false;
+    USE_STATIC_LOCAL_CONFIG_G  : boolean := false
   );
   port (
     -- CLIENT AXI-Stream Interface
@@ -51,9 +49,9 @@ entity udp_client is
     s_core_tx_tvalid : in std_logic;
     s_core_tx_tready : out std_logic;
 
-    m_core_rx_tdata  : out std_logic_vector(127 downto 0);
+    m_core_rx_tdata  : out std_logic_vector(15 downto 0);
     m_core_rx_tuser  : out std_logic_vector(1 downto 0);
-    m_core_rx_tkeep  : out std_logic_vector(15 downto 0);
+    m_core_rx_tkeep  : out std_logic_vector(1 downto 0);
     m_core_rx_tlast  : out std_logic;
     m_core_rx_tvalid : out std_logic;
     m_core_rx_tready : in std_logic;
@@ -97,10 +95,12 @@ architecture wrapper of udp_client is
   -- A request to add support for them has been logged, but it has not yet been scheduled.
   constant CLK_FREQUENCY_G : real := 125000000.0;
 
-  signal coreRxAxisMaster : AxiStreamMasterType; -- data to be transmitted
-  signal coreRxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
-  signal coreTxAxisMaster : AxiStreamMasterType; -- received data
-  signal coreTxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
+  signal recoreRxAxisMaster : AxiStreamMasterType; -- data to be transmitted
+  signal recoreRxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
+  signal coreRxAxisMaster   : AxiStreamMasterType; -- data to be transmitted
+  signal coreRxAxisSlave    : AxiStreamSlaveType; -- AXI-Stream ready
+  signal coreTxAxisMaster   : AxiStreamMasterType; -- received data
+  signal coreTxAxisSlave    : AxiStreamSlaveType; -- AXI-Stream ready
 
   signal intfTxAxisMaster : AxiStreamMasterType; -- IPv4 frames to be transmitted
   signal intfTxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
@@ -142,22 +142,30 @@ architecture wrapper of udp_client is
   signal s_axi_lite_rready : std_logic                     := '0'; -- Read data ready
   signal s_axi_lite_rdata  : std_logic_vector(31 downto 0) := (others => '0'); -- Read data (32-bit example)
   signal s_axi_lite_rresp  : std_logic_vector(1 downto 0)  := (others => '0'); -- Read response (2-bit)
+
+  constant AXI_STREAM_16_INIT_C : AxiStreamConfigType := (
+  -- TDEST_INTERLEAVE_C => true,
+  TSTRB_EN_C    => false,
+  TDATA_BYTES_C => 2,
+  TDEST_BITS_C  => 4,
+  TID_BITS_C    => 0,
+  TKEEP_MODE_C  => TKEEP_NORMAL_C,
+  TUSER_BITS_C  => 4,
+  TUSER_MODE_C  => TUSER_NORMAL_C);
 begin
 
   u_RTDI_SURF : entity work.UdpClientSurf
     generic map(
-      TPD_G                      => TPD_G,
-      CLK_FREQUENCY_G            => CLK_FREQUENCY_G,
-      SIMULATION_G               => SIMULATION_G,
-      
-      
-      SERVER_EN_G         => SERVER_EN_G,
-      SERVER_PORTS_G      => SERVER_PORTS_G,
+      TPD_G           => TPD_G,
+      CLK_FREQUENCY_G => CLK_FREQUENCY_G,
+      SIMULATION_G    => SIMULATION_G,
+      SERVER_EN_G     => SERVER_EN_G,
+      SERVER_PORTS_G  => SERVER_PORTS_G,
       -- UDP Client Generics
-      CLIENT_EN_G         => CLIENT_EN_G,
-      CLIENT_PORTS_G      => CLIENT_PORTS_G,
-      CLIENT_ARP_EN_G     => CLIENT_ARP_EN_G,
-      
+      CLIENT_EN_G     => CLIENT_EN_G,
+      CLIENT_PORTS_G  => CLIENT_PORTS_G,
+      CLIENT_ARP_EN_G => CLIENT_ARP_EN_G,
+
       USE_STATIC_REMOTE_CONFIG_G => USE_STATIC_REMOTE_CONFIG_G,
       USE_STATIC_LOCAL_CONFIG_G  => USE_STATIC_LOCAL_CONFIG_G
     )
@@ -190,6 +198,25 @@ begin
       axiClk => axi_clk,
       axiRst => not axi_rst
     );
+
+  AxiStreamResize_inst : entity surf.AxiStreamResize
+    generic map(
+      MASTER_AXI_CONFIG_G => AXI_STREAM_CONFIG_INIT_C,
+      SLAVE_AXI_CONFIG_G => AXI_STREAM_16_INIT_C
+    )
+    port map
+    (
+
+      sAxisMaster => coreRxAxisMaster,
+      sAxisSlave  => coreRxAxisSlave,
+
+      -- Master Port
+      mAxisMaster => recoreRxAxisMaster,
+      mAxisSlave  => recoreRxAxisSlave,
+
+      axisClk => axi_clk,
+      axisRst => not axi_rst
+    );
   -- Wire Surf axi-lite and axi-stream records to individual 
   -- APP <-> RTDI --
   coreTxAxisMaster.tdata(s_core_tx_tdata'range) <= s_core_tx_tdata;
@@ -199,12 +226,12 @@ begin
   coreTxAxisMaster.tvalid                       <= s_core_tx_tvalid;
   s_core_tx_tready                              <= coreTxAxisSlave.tready;
 
-  m_core_rx_tdata        <= coreRxAxisMaster.tdata(m_core_rx_tdata'range);
-  m_core_rx_tuser        <= coreRxAxisMaster.tuser(m_core_rx_tuser'range);
-  m_core_rx_tkeep        <= coreRxAxisMaster.tkeep(m_core_rx_tkeep'range);
-  m_core_rx_tlast        <= coreRxAxisMaster.tlast;
-  m_core_rx_tvalid       <= coreRxAxisMaster.tvalid;
-  coreRxAxisSlave.tready <= m_core_rx_tready;
+  m_core_rx_tdata          <= recoreRxAxisMaster.tdata(m_core_rx_tdata'range);
+  m_core_rx_tuser          <= recoreRxAxisMaster.tuser(m_core_rx_tuser'range);
+  m_core_rx_tkeep          <= recoreRxAxisMaster.tkeep(m_core_rx_tkeep'range);
+  m_core_rx_tlast          <= recoreRxAxisMaster.tlast;
+  m_core_rx_tvalid         <= recoreRxAxisMaster.tvalid;
+  recoreRxAxisSlave.tready <= m_core_rx_tready;
 
   -- RTDI <-> MAC --
   m_intf_tx_tdata        <= intfTxAxisMaster.tdata(m_intf_tx_tdata'range);
