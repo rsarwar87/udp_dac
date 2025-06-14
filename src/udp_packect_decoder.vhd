@@ -56,6 +56,9 @@ architecture rtl of udp_packect_decoder is
   );
   signal pos : T_DECODER_STATE := SEEKING;
 
+  attribute MARK_DEBUG                                             : string;
+  attribute MARK_DEBUG of dac_data_buffer, dac_data_sync, dac_data : signal is "TRUE";
+  attribute MARK_DEBUG of pos, fc, addr                            : signal is "TRUE";
 begin
   process (eth_clk, eth_rst_n)
     variable dac_data_tmp : t_vector := (others => (others => '0'));
@@ -84,7 +87,7 @@ begin
             end if;
           elsif (pos = COLLATING) then
             lp : for i in 0 to 3 loop
-              if (fc = addr  + i) then
+              if (fc = addr + i) then
                 dac_data_tmp(i) := s_udp_rx_tdata;
               end if;
             end loop; -- <name>
