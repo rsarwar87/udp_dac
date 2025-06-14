@@ -169,7 +169,7 @@ begin
   --s_core_tx_tlast  <= m_core_rx_tlast;
   --s_core_tx_tvalid <= m_core_rx_tvalid;
   --m_core_rx_tready <= s_core_tx_tready;
-  decoder : work.udp_packect_decoder
+  decoder : entity work.udp_packect_decoder
   generic map(
     START_ADDRESS => 110
   )
@@ -184,7 +184,7 @@ begin
     s_udp_rx_tlast  => m_core_rx_tlast,
     s_udp_rx_tvalid => m_core_rx_tvalid,
     s_udp_rx_tready => m_core_rx_tready,
-    update          => update,
+    update          => send_dac,
     dac_out_0       => dac_data(0),
     dac_out_1       => dac_data(1),
     dac_out_2       => dac_data(2),
