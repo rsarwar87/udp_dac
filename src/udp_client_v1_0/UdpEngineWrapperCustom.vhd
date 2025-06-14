@@ -209,7 +209,7 @@ begin
          ibServerMasters  => ibServerMasters,
          ibServerSlaves   => ibServerSlaves,
          -- Interface to UDP Client engine(s)
-         clientRemoteMacE => clientRemoteMacE,
+         --clientRemoteMacE => clientRemoteMacE,
          clientRemotePort => r.clientRemotePort,
          clientRemoteIp   => r.clientRemoteIp,
          obClientMasters  => obClientMasters,
@@ -254,6 +254,8 @@ begin
       axiSlaveRegisterR(regCon, x"FF4", 0, dhcpIp);
       axiSlaveRegisterR(regCon, x"FF8", 0, localMac);
 
+      v.broadcastIp := dhcpIp; 
+      v.broadcastIp(7 downto 0) := x"ff"; 
       -- Closeout the transaction
       axiSlaveDefault(regCon, v.axilWriteSlave, v.axilReadSlave, AXI_RESP_DECERR_C);
 
