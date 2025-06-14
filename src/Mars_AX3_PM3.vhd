@@ -155,13 +155,16 @@ architecture rtl of Mars_AX3_PM3 is
   signal s_mac_rx_tvalid : std_logic;
   signal s_mac_rx_tready : std_logic;
   -- Static configuration (dma clock domain)
-  signal local_mac : std_logic_vector(47 downto 0) := x"ccfeaabbc001";
-  signal local_ip  : std_logic_vector(31 downto 0) := x"aabbc001";
+  signal local_mac : std_logic_vector(47 downto 0) := x"ccfea9c5c001";
+  signal local_ip  : std_logic_vector(31 downto 0) := x"0a000001";
 
   signal remote_port : std_logic_vector(15 downto 0) := x"cc01";
   signal remote_ip   : std_logic_vector(31 downto 0) := x"abbc0011";
   signal remote_mac  : std_logic_vector(47 downto 0) := x"ccfeaabbc001";
 begin
+  local_mac(15 downto 8) <= ADDRESS;
+  local_mac(7 downto 0)  <= ADDRESS;
+  local_ip(7 downto 0)  <= ADDRESS;
 
   --s_core_tx_tdata  <= m_core_rx_tdata;
   --s_core_tx_tuser  <= m_core_rx_tuser;
