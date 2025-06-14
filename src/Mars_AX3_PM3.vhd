@@ -179,8 +179,8 @@ begin
       eth_clk         => clk125,
       rst_n           => rst150_n,
       eth_rst_n       => rst25_n,
-      s_udp_rx_tdata  => m_core_rx_tdata,
-      s_udp_rx_tkeep  => m_core_rx_tkeep,
+      s_udp_rx_tdata  => m_core_rx_tdata(15 downto 0),
+      s_udp_rx_tkeep  => m_core_rx_tkeep(1 downto 0),
       s_udp_rx_tlast  => m_core_rx_tlast,
       s_udp_rx_tvalid => m_core_rx_tvalid,
       s_udp_rx_tready => m_core_rx_tready,
@@ -202,7 +202,8 @@ begin
       SERVER_EN_G    => true,
       SERVER_PORTS_G => 32101,
       -- UDP Client Generics
-      CLIENT_EN_G     => true,
+      RX_WIDTH_BYTES  => 2,
+      CLIENT_EN_G     => false,
       CLIENT_PORTS_G  => 32100,
       CLIENT_ARP_EN_G => true
     )
@@ -283,13 +284,6 @@ begin
       gmiiTxEn => gmii_tx_en,
       gmiiTxd  => gmii_txd,
       gmiiTxEr => gmii_tx_er,
-
-      --      gmiiRxDv => ETH_RX_CTL,
-      --      gmiiRxEr => ETH_RXC,
-      --      gmiiRxd  => ETH_RXD,
-      --      gmiiTxEn => ETH_TX_CTL,
-      --      gmiiTxd  => ETH_TXD,
-      --      gmiiTxEr => ETH_TXC,
 
       -- XGMII PHY Interface
       xgmiiRxd => xgmiiRxd,
@@ -422,14 +416,14 @@ begin
   process (clk125)
   begin
     if rising_edge(clk125) then
-      if locked = '1' then
-        s_core_tx_tdata  <= (others => '0');
+      if FMC_DAC_SDO(0) = '1' then
+        s_core_tx_tdata  <= (others => locked);
         s_core_tx_tuser  <= (others => '0');
         s_core_tx_tkeep  <= (others => '0');
         s_core_tx_tlast  <= '0';
         s_core_tx_tvalid <= '0';
       else
-        s_core_tx_tdata  <= (others => '1');
+        s_core_tx_tdata  <= (others => locked);
         s_core_tx_tuser  <= (others => '1');
         s_core_tx_tkeep  <= (others => '1');
         s_core_tx_tlast  <= '1';
