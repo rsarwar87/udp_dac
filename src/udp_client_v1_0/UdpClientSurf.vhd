@@ -47,10 +47,15 @@ entity UdpClientSurf is
    port (
 
       -- AXI-Stream Interface
-      coreRxAxisMaster : out AxiStreamMasterType; -- data to be transmitted
-      coreRxAxisSlave  : in  AxiStreamSlaveType;  -- AXI-Stream ready
-      coreTxAxisMaster : in  AxiStreamMasterType; -- received data
-      coreTxAxisSlave  : out AxiStreamSlaveType;  -- AXI-Stream ready
+      serverRxAxisMaster : out AxiStreamMasterType; -- data to be transmitted
+      serverRxAxisSlave  : in  AxiStreamSlaveType;  -- AXI-Stream ready
+      serverTxAxisMaster : in  AxiStreamMasterType; -- received data
+      serverTxAxisSlave  : out AxiStreamSlaveType;  -- AXI-Stream ready
+
+      clientRxAxisMaster : out AxiStreamMasterType; -- data to be transmitted
+      clientRxAxisSlave  : in  AxiStreamSlaveType;  -- AXI-Stream ready
+      clientTxAxisMaster : in  AxiStreamMasterType; -- received data
+      clientTxAxisSlave  : out AxiStreamSlaveType;  -- AXI-Stream ready
 
       intfTxAxisMaster : out AxiStreamMasterType;
       intfTxAxisSlave  : in  AxiStreamSlaveType;
@@ -130,10 +135,14 @@ begin
          ibMacMaster => intfTxAxisMaster,
          ibMacSlave  => intfTxAxisSlave,
          -- Interface to UDP Client engine(s)
-         obServerMasters(0) => coreRxAxisMaster,
-         obServerSlaves(0)  => coreRxAxisSlave,
-         ibClientMasters(0) => coreTxAxisMaster,
-         ibClientSlaves(0)  => coreTxAxisSlave,
+         obServerMasters(0) => serverRxAxisMaster,
+         obServerSlaves(0)  => serverRxAxisSlave,
+         ibServerMasters(0) => serverTxAxisMaster,
+         ibServerSlaves(0)  => serverTxAxisSlave,
+         obClientMasters(0) => clientRxAxisMaster,
+         obClientSlaves(0)  => clientRxAxisSlave,
+         ibClientMasters(0) => clientTxAxisMaster,
+         ibClientSlaves(0)  => clientTxAxisSlave,
          -- AXI-Lite Interface
          axilReadMaster  => axilReadMaster,
          axilReadSlave   => axilReadSlave,
