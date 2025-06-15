@@ -7,48 +7,50 @@ library UNISIM;
 use UNISIM.vcomponents.all;
 library xpm;
 use xpm.vcomponents.all;
+--! udp_dac packet decoder. also handles self tests
 entity udp_packect_decoder is
   generic (
-    START_ADDRESS : positive := 110
+    START_ADDRESS : positive := 110 --! first possible address of dac unit
   );
   port (
-    clk       : in std_logic;
-    eth_clk   : in std_logic;
-    rst_n     : in std_logic;
-    eth_rst_n : in std_logic;
+    clk       : in std_logic; --! clock for SPI core
+    eth_clk   : in std_logic; --! ethernet clock, clock at which udp_rx is clocked in
+    rst_n     : in std_logic; --! reset to clk
+    eth_rst_n : in std_logic; --! reset to eth_clk
 
-    s_udp_rx_tdata  : in std_logic_vector(15 downto 0);
-    s_udp_rx_tkeep  : in std_logic_vector(1 downto 0);
-    s_udp_rx_tlast  : in std_logic;
-    s_udp_rx_tvalid : in std_logic;
-    s_udp_rx_tready : out std_logic;
+    s_udp_rx_tdata  : in std_logic_vector(15 downto 0); --! udp RX axi stream ! clocked to eth_clk
+    s_udp_rx_tkeep  : in std_logic_vector(1 downto 0); --! udp RX axi stream
+    s_udp_rx_tlast  : in std_logic; --! udp RX axi stream
+    s_udp_rx_tvalid : in std_logic; --! udp RX axi stream
+    s_udp_rx_tready : out std_logic; --! udp RX axi stream
 
-    update : out std_logic_vector(3 downto 0);
+    update : out std_logic_vector(3 downto 0); --! trigger out to update dac
+    ack    : out std_logic; --! led stating data was decoded
 
-    dac_out_0 : out std_logic_vector(15 downto 0);
-    dac_out_1 : out std_logic_vector(15 downto 0);
-    dac_out_2 : out std_logic_vector(15 downto 0);
-    dac_out_3 : out std_logic_vector(15 downto 0);
+    dac_out_0 : out std_logic_vector(15 downto 0); --! dac 0 data
+    dac_out_1 : out std_logic_vector(15 downto 0); --! dac 1 data
+    dac_out_2 : out std_logic_vector(15 downto 0); --! dac 2 data
+    dac_out_3 : out std_logic_vector(15 downto 0); --! dac 3 data
 
-    led : out std_logic_vector(3 downto 0);
+    led : out std_logic_vector(3 downto 0); --! status led
 
-    ADDRESS : in std_logic_vector(7 downto 0)
+    ADDRESS : in std_logic_vector(7 downto 0) --! device led
 
   );
 end entity udp_packect_decoder;
 
 architecture rtl of udp_packect_decoder is
-  type t_vector is array (0 to 3) of std_logic_vector(15 downto 0); -- vector 4 element
-  signal dac_data_prev   : t_vector := (others => (others => '0'));
-  signal dac_data        : t_vector := (others => (others => '0'));
-  signal dac_data_sync   : t_vector := (others => (others => '0'));
-  signal dac_data_buffer : t_vector := (others => (others => '0'));
+  type t_vector is array (0 to 3) of std_logic_vector(15 downto 0); --! vector 4 element
+  signal dac_data_prev   : t_vector := (others => (others => '0')); --! current dac value issued to device
+  signal dac_data        : t_vector := (others => (others => '0')); --! dac data to be updated to
+  signal dac_data_sync   : t_vector := (others => (others => '0')); --! dac data recieved, synced to clk
+  signal dac_data_buffer : t_vector := (others => (others => '0')); --! dac data recieved
 
-  signal counter      : std_logic_vector(31 downto 0) := (others => '0');
+  signal counter      : std_logic_vector(31 downto 0) := (others => '0'); --! counter for self test 
   signal counter_prev : std_logic_vector(31 downto 0) := (others => '0');
 
-  signal send_dac : std_logic_vector(3 downto 0);
-  signal fc, addr : integer := 0;
+  signal send_dac : std_logic_vector(3 downto 0); --! buffers for trigger to update dac
+  signal fc, addr : integer := 0;    -- counters for decoding packets
 
   type T_DECODER_STATE is (
     SEEKING,
@@ -60,7 +62,9 @@ architecture rtl of udp_packect_decoder is
   attribute MARK_DEBUG of dac_data_buffer, dac_data_sync, dac_data : signal is "TRUE";
   attribute MARK_DEBUG of pos, fc, addr                            : signal is "TRUE";
 begin
-  process (eth_clk, eth_rst_n)
+  --! decode data from udp packet. start frame is 0x1 and 0x78 (constant, and packet size),
+  --! valid packect is only considered if the tlast comes when the frame was meant to come. 
+  decoder:process (eth_clk, eth_rst_n)
     variable dac_data_tmp : t_vector := (others => (others => '0'));
 
   begin
@@ -77,6 +81,7 @@ begin
       s_udp_rx_tready <= '1';
       dac_data_buffer <= dac_data_buffer;
       dac_data_tmp := dac_data_tmp;
+      ack  <= '0';
       addr <= to_integer(unsigned(ADDRESS)) - START_ADDRESS;
       if ADDRESS(7 downto 4) = x"6" or ADDRESS(7 downto 4) = x"7" then
         if s_udp_rx_tvalid = '1' then
@@ -95,6 +100,7 @@ begin
             fc <= fc + 1;
             if fc = 30 and s_udp_rx_tlast = '1' then
               dac_data_buffer <= dac_data_tmp;
+              ack             <= '1';
               dac_data_tmp := (others => (others => '0'));
             elsif s_udp_rx_tlast = '1' or fc > 29 then
               dac_data_tmp := (others => (others => '0'));
@@ -132,7 +138,10 @@ begin
     );
   end generate;
 
-  process (clk, rst_n)
+  --! do self test: Addres := 0x00, then ramp output; if address(7 downto 4) 0x1, then 
+  --! values of address (3 downto 0) is shifted as the dac output
+  --! else data from udp packet is used
+  self_test: process (clk, rst_n)
   begin
     if rst_n = '0' then
       counter      <= (others => '0');

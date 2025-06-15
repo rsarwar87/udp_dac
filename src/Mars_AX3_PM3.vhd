@@ -93,9 +93,9 @@ architecture rtl of Mars_AX3_PM3 is
   signal MDIO_mdio_o : std_logic := '0';
   signal MDIO_mdio_t : std_logic := '0';
 
-  signal clk50 ,clk125, clk25, clkfb, clk2: std_logic;
-  signal clk125b, clk25b, clkfbb, clk2b   : std_logic;
-  signal rst150_n, rst25_n, Rst, locked   : std_logic;
+  signal clk50, clk125, clk25, clkfb, clk2 : std_logic;
+  signal clk125b, clk25b, clkfbb, clk2b    : std_logic;
+  signal rst150_n, rst25_n, Rst, locked    : std_logic;
 
   signal gmii_rxd   : std_logic_vector(7 downto 0);
   signal gmii_rx_dv : std_logic;
@@ -156,6 +156,7 @@ architecture rtl of Mars_AX3_PM3 is
   signal send_dac   : std_logic_vector(3 downto 0);
   signal send_trig  : std_logic;
   signal send_trig2 : std_logic;
+  signal ack        : std_logic;
 
   -- MAC AXI tream Interface
   signal m_mac_tx_tdata  : std_logic_vector(127 downto 0);
@@ -175,9 +176,9 @@ architecture rtl of Mars_AX3_PM3 is
   signal local_mac : std_logic_vector(47 downto 0) := x"ccfea9c5c001";
   signal local_ip  : std_logic_vector(31 downto 0) := x"0a000001";
 
-  signal remote_port : std_logic_vector(15 downto 0) := x"cc01";
-  signal remote_ip   : std_logic_vector(31 downto 0) := x"abbc0011";
-  signal remote_mac  : std_logic_vector(47 downto 0) := x"ccfeaabbc001";
+  signal remote_port        : std_logic_vector(15 downto 0) := x"cc01";
+  signal remote_ip          : std_logic_vector(31 downto 0) := x"abbc0011";
+  signal remote_mac         : std_logic_vector(47 downto 0) := x"ccfeaabbc001";
   signal Eth_status         : std_logic;
   signal conversion_running : std_logic;
   signal error_code         : std_logic_vector(2 downto 0);
@@ -197,6 +198,7 @@ begin
   local_mac(7 downto 0)  <= ADDRESS;
   local_ip(7 downto 0)   <= ADDRESS;
 
+  FMC_DAC_RANGE <= (others => '1');
   --s_core_tx_tdata  <= m_core_rx_tdata;
   --s_core_tx_tuser  <= m_core_rx_tuser;
   --s_core_tx_tkeep  <= m_core_rx_tkeep;
@@ -223,6 +225,7 @@ begin
       dac_out_1       => dac_data(1),
       dac_out_2       => dac_data(2),
       dac_out_3       => dac_data(3),
+      ack             => ack,
       led             => led,
       ADDRESS         => ADDRESS
     );
@@ -490,6 +493,18 @@ begin
     src_rst  => not rst25_n -- 1-bit input: optional; required when RST_USED = 1
   );
 
+  pulse_train2_inst : entity work.pulse_train
+    generic map(
+      CYCLES   => 1250000,
+      INVERTED => '0'
+    )
+    port map
+    (
+      clk         => clk125,
+      en          => '1',
+      trigger_in  => ack,
+      trigger_out => DATA_ACK
+    );
   pulse_train_inst : entity work.pulse_train
     generic map(
       CYCLES   => 1250000,
@@ -500,7 +515,7 @@ begin
       clk         => clk25,
       en          => '1',
       trigger_in  => send_trig,
-      trigger_out => DATA_ACK
+      trigger_out => DATA_SENT
     );
 
   process (clk125)
@@ -589,13 +604,13 @@ begin
     I => CLK50_R -- 1-bit input: Clock input
   );
 
---  mdio_MDIO_iobuf : component IOBUF
---    port map
---    (
---      I  => MDIO_mdio_o,
---      IO => ETH_MDIO,
---      O  => MDIO_mdio_i,
---      T  => MDIO_mdio_t
---    );
+  --  mdio_MDIO_iobuf : component IOBUF
+  --    port map
+  --    (
+  --      I  => MDIO_mdio_o,
+  --      IO => ETH_MDIO,
+  --      O  => MDIO_mdio_i,
+  --      T  => MDIO_mdio_t
+  --    );
 
-  end rtl;
+end rtl;

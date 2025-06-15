@@ -2,32 +2,32 @@ library IEEE;
 use IEEE.STD_LOGIC_1164.all;
 use IEEE.NUMERIC_STD.all;
 
-Library UNISIM;
+library UNISIM;
 use UNISIM.vcomponents.all;
 
 entity gmii_to_rgmii_tx is
   port (
-    clk125 : in std_logic; -- 125 MHz system clock
+    clk125 : in std_logic; --! 125 MHz system clock
 
-    gmii_txd   : in std_logic_vector(7 downto 0);
-    gmii_tx_en : in std_logic;
-    gmii_tx_er : in std_logic;
+    gmii_txd   : in std_logic_vector(7 downto 0); --! GMII input interface
+    gmii_tx_en : in std_logic; --! GMII input interface
+    gmii_tx_er : in std_logic; --! GMII input interface
 
-    rgmii_txd    : out std_logic_vector(3 downto 0);
-    rgmii_tx_ctl : out std_logic;
-    rgmii_tx_clk : out std_logic
+    rgmii_txd    : out std_logic_vector(3 downto 0); --! rgmii output interface
+    rgmii_tx_ctl : out std_logic; --! rgmii output interface
+    rgmii_tx_clk : out std_logic --! rgmii output interface
   );
 end gmii_to_rgmii_tx;
 
 architecture Behavioral of gmii_to_rgmii_tx is
-  signal txd_r : std_logic_vector(3 downto 0);
-  signal txd_f : std_logic_vector(3 downto 0);
-  signal ctl_r : std_logic;
-  signal ctl_f : std_logic;
-  
-begin
+  signal txd_r : std_logic_vector(3 downto 0); --! tx data for rising edge
+  signal txd_f : std_logic_vector(3 downto 0); --! tx data for falling edge
+  signal ctl_r : std_logic; --! ctrl rising data
+  signal ctl_f : std_logic; --! ctrl falling data
 
-  process (clk125)
+begin
+  --! rearrange data to be clocked out
+  rearranhe_data : process (clk125)
   begin
     if rising_edge(clk125) then
       txd_r <= gmii_txd(3 downto 0);
@@ -39,6 +39,7 @@ begin
   end process;
 
   gen_oddr_txd : for i in 0 to 3 generate
+    --! Clock out data
     ODDR_inst : ODDR
     generic map(
       DDR_CLK_EDGE => "SAME_EDGE", INIT => '0', SRTYPE => "SYNC"
@@ -55,7 +56,7 @@ begin
     );
   end generate;
 
-  -- TX_CTL: D1 = TX_EN, D2 = TX_EN XOR TX_ER
+  --! Output ctrl as DDR: TX_CTL => D1 = TX_EN, D2 = TX_EN XOR TX_ER
   ODDR_ctl : ODDR
   generic map(
     DDR_CLK_EDGE => "SAME_EDGE", INIT => '0', SRTYPE => "SYNC"
@@ -71,7 +72,7 @@ begin
     S  => '0'
   );
 
-  -- Generate RGMII TX clock (DDR 125 MHz clock)
+  --! Generate RGMII TX clock (DDR 125 MHz clock)
   ODDR_clk : ODDR
   generic map(
     DDR_CLK_EDGE => "SAME_EDGE", INIT => '0', SRTYPE => "SYNC"

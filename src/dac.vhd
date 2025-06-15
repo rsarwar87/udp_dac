@@ -29,54 +29,55 @@ use IEEE.STD_LOGIC_1164.all;
 --library UNISIM;
 --use UNISIM.VComponents.all;
 
+--! DAC controller to send 16 bit values to dac when trigger is issued
 entity dac_ad5760 is
   port (
-    sys_clk  : in std_logic;
-    sys_rstn : in std_logic;
+    sys_clk  : in std_logic;    --! 25 mhz
+    sys_rstn : in std_logic;    --! Active low Reset
 
-    trigger  : in std_logic;
-    dac_data : in std_logic_vector(15 downto 0);
+    trigger  : in std_logic;    --! Initialize sending of data
+    dac_data : in std_logic_vector(15 downto 0); --!dac value to send
 
-    dac_sclk  : out std_logic;
-    dac_mosi  : out std_logic;
-    dac_syncn : out std_logic;
-    dac_ldn   : out std_logic
+    dac_sclk  : out std_logic;  --! SPI clock
+    dac_mosi  : out std_logic;  --! FPGA to device data line
+    dac_syncn : out std_logic;  --! Sync register data to dac
+    dac_ldn   : out std_logic   --! load register
   );
 end dac_ad5760;
 
 architecture Behavioral of dac_ad5760 is
 
-  -- configuration constants
-  constant RESET       : std_logic := '0';
-  constant N_BITS      : integer   := dac_data'length;
-  constant SCLK_RISE   : integer   := 0;
-  constant SCLK_FALL   : integer   := 2;
-  constant SCLK_PERIOD : integer   := 4;
+  constant RESET       : std_logic := '0';               --! active low reset
+  constant N_BITS      : integer   := dac_data'length;   --! nimbuer of bits
+  constant SCLK_RISE   : integer   := 0;                 --! issue commands on rising edge                 
+  constant SCLK_FALL   : integer   := 2;                 --! issue command on falling edge 
+  constant SCLK_PERIOD : integer   := 4;                 --! clock divider
 
-  -- spi clock generator
+  --! spi clock generator
   signal sig_sclk_timer : integer range 0 to SCLK_PERIOD - 1 := 0;
 
   -- trigger detection
-  signal sig_trig_last : std_logic := '0'; -- previous state of trigger input
-  signal sig_has_trig  : std_logic := '0'; -- trigger used to start conversion cycle
+  signal sig_trig_last : std_logic := '0'; --! previous state of trigger input
+  signal sig_has_trig  : std_logic := '0'; --! trigger used to start conversion cycle
 
-  -- output shift register
+  --! output shift register
   signal sig_dac_data_sr : std_logic_vector(N_BITS - 1 downto 0) := (others => '0');
+  --! bit count
   signal sig_bit_count   : integer range 0 to N_BITS             := 0;
 
-  -- output signals
-  signal sig_dac_sclk  : std_logic := '0';
-  signal sig_dac_mosi  : std_logic := '0';
-  signal sig_dac_syncn : std_logic := '0';
-  signal sig_dac_ldn   : std_logic := '0';
+  --! output signals
+  signal sig_dac_sclk  : std_logic := '0'; --! output buffers  
+  signal sig_dac_mosi  : std_logic := '0'; --! output buffers
+  signal sig_dac_syncn : std_logic := '0'; --! output buffers
+  signal sig_dac_ldn   : std_logic := '0'; --! output buffers
 
   -- state machine
   type T_DAC_STATE is (
-    dac_state_init,
-    dac_state_idle,
-    dac_state_load,
-    dac_state_wait,
-    dac_state_write
+    dac_state_init, --! init state
+    dac_state_idle, --! idling state
+    dac_state_load, --! load state
+    dac_state_wait, --! waiting state
+    dac_state_write --! write state
   );
 
   signal dac_state                                                                : T_DAC_STATE := dac_state_init;
@@ -86,7 +87,7 @@ architecture Behavioral of dac_ad5760 is
 
 begin
 
-  -- DAC SPI clock generator process
+  --! DAC SPI clock generator process
   cgp : process (sys_clk)
   begin
     if rising_edge(sys_clk) then
@@ -108,7 +109,7 @@ begin
     end if;
   end process;
 
-  -- trigger capture process (rising edge)
+  --! trigger capture process (rising edge)
   tcp : process (sys_clk)
   begin
     if rising_edge(sys_clk) then
@@ -122,7 +123,7 @@ begin
 
   sig_has_trig <= (not sig_trig_last) and trigger;
 
-  -- state machine process
+  --! state machine process
   smp : process (sys_clk)
   begin
     if rising_edge(sys_clk) then
@@ -184,7 +185,7 @@ begin
     end if;
   end process;
 
-  -- align all output signals into one IOB
+  --! align all output signals into one IOB
   rop : process (sys_clk)
   begin
     if rising_edge(sys_clk) then
