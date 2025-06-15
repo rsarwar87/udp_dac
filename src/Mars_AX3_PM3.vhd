@@ -230,7 +230,7 @@ begin
       ADDRESS         => ADDRESS
     );
 
-  udp : entity work.udp_client
+  udp : entity work.udp_module
     generic map(
       SIMULATION_G               => False,
       USE_STATIC_REMOTE_CONFIG_G => true,
@@ -505,18 +505,18 @@ begin
       trigger_in  => ack,
       trigger_out => DATA_ACK
     );
-  pulse_train_inst : entity work.pulse_train
-    generic map(
-      CYCLES   => 1250000,
-      INVERTED => '0'
-    )
-    port map
-    (
-      clk         => clk25,
-      en          => '1',
-      trigger_in  => send_trig,
-      trigger_out => DATA_SENT
-    );
+--  pulse_train_inst : entity work.pulse_train
+--    generic map(
+--      CYCLES   => 1250000,
+--      INVERTED => '0'
+--    )
+--    port map
+--    (
+--      clk         => clk25,
+--      en          => '1',
+--      trigger_in  => send_trig,
+--      trigger_out => DATA_SENT
+--    );
 
   process (clk125)
   begin

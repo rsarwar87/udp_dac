@@ -27,22 +27,23 @@ use surf.AxiStreamPkg.all;
 use surf.SsiPkg.all;
 use surf.EthMacPkg.all;
 
-entity udp_client is
+--! top level udp wrapper, implements resizing of axis stream
+entity udp_module is
   generic (
     SIMULATION_G   : boolean  := false;
-    SERVER_EN_G    : boolean  := true;
-    SERVER_PORTS_G : positive := 32101;
+    SERVER_EN_G    : boolean  := true; --! enable server
+    SERVER_PORTS_G : positive := 32101; --! server port, locked to only supports one port
     -- UDP Client Generics
-    CLIENT_EN_G     : boolean  := false;
-    CLIENT_PORTS_G  : positive := 32100;
-    CLIENT_ARP_EN_G : boolean  := true;
+    CLIENT_EN_G     : boolean  := false; --! client enable
+    CLIENT_PORTS_G  : positive := 32100; --! client port, locked to only one port
+    CLIENT_ARP_EN_G : boolean  := true; --! legacy generic, unused presently
 
-    CLIENT_TX_WIDTH_BYTES      : positive := 16;
-    CLIENT_RX_WIDTH_BYTES      : positive := 16;
-    SERVER_TX_WIDTH_BYTES      : positive := 16;
-    SERVER_RX_WIDTH_BYTES      : positive := 16;
-    USE_STATIC_REMOTE_CONFIG_G : boolean  := false;
-    USE_STATIC_LOCAL_CONFIG_G  : boolean  := false
+    CLIENT_TX_WIDTH_BYTES      : positive := 16; --! size of the client TX axis stream 
+    CLIENT_RX_WIDTH_BYTES      : positive := 16; --! size of the client TX axis stream
+    SERVER_TX_WIDTH_BYTES      : positive := 16; --! size of the client TX axis stream
+    SERVER_RX_WIDTH_BYTES      : positive := 16; --! size of the client TX axis stream
+    USE_STATIC_REMOTE_CONFIG_G : boolean  := false; --! using static port
+    USE_STATIC_LOCAL_CONFIG_G  : boolean  := false --! using static port
   );
   port (
     -- CLIENT AXI-Stream Interface
@@ -104,8 +105,8 @@ entity udp_client is
     axi_rst : in std_logic
 
   );
-end udp_client;
-architecture wrapper of udp_client is
+end udp_module;
+architecture wrapper of udp_module is
 
   constant TPD_G : time := 1 ns;
 
@@ -211,7 +212,8 @@ architecture wrapper of udp_client is
   TUSER_MODE_C  => TUSER_NORMAL_C);
 begin
 
-  u_RTDI_SURF : entity work.UdpClientSurf
+  --! init surf ip, wrapper to surf wrapper
+  u_RTDI_SURF : entity work.UdpSurf
     generic map(
       TPD_G           => TPD_G,
       CLK_FREQUENCY_G => CLK_FREQUENCY_G,
@@ -261,6 +263,7 @@ begin
       axiRst => not axi_rst
     );
 
+  --! Server RX axis stream resize
   SRXResize_inst : entity surf.AxiStreamResize
     generic map(
       MASTER_AXI_CONFIG_G => AXI_STREAM_SERVER_RX_C,
@@ -279,6 +282,7 @@ begin
       axisClk => axi_clk,
       axisRst => not axi_rst
     );
+  --! Server TX axis stream resize
   STXResize_inst : entity surf.AxiStreamResize
     generic map(
       MASTER_AXI_CONFIG_G => AXI_STREAM_CONFIG_INIT_C,
@@ -297,6 +301,7 @@ begin
       axisClk => axi_clk,
       axisRst => not axi_rst
     );
+  --! Client TX axis stream resize
   CRXResize_inst : entity surf.AxiStreamResize
     generic map(
       MASTER_AXI_CONFIG_G => AXI_STREAM_CLIENT_RX_C,
@@ -315,10 +320,11 @@ begin
       axisClk => axi_clk,
       axisRst => not axi_rst
     );
+  --! Client RX axis stream resize
   CTXResize_inst : entity surf.AxiStreamResize
     generic map(
       MASTER_AXI_CONFIG_G => AXI_STREAM_CONFIG_INIT_C,
-      SLAVE_AXI_CONFIG_G  => AXI_STREAM_CLIENT_TX_C 
+      SLAVE_AXI_CONFIG_G  => AXI_STREAM_CLIENT_TX_C
     )
     port map
     (
