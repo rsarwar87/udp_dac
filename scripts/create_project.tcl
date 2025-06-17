@@ -31,6 +31,7 @@ if {[string equal [get_filesets -quiet constrs_1] ""]} {
 # add source and constraints to corresponding fileset
 add_files -norecurse -fileset sources_1 [glob -type f -directory src/udp_client_v1_0 *.{vhd,edn}]
 add_files -norecurse -fileset sources_1 [glob -type f -directory src/eth_mac_v1_0 *.{vhd,edn}]
+add_files -norecurse -fileset sources_1 [glob -type f -directory src/mdio *.{vhd,edn}]
 add_files -norecurse -fileset sources_1 [glob -type f -directory src *.{vhd,edn}]
 add_files -norecurse -fileset constrs_1 [glob -type f -directory src *.{tcl,xdc}]
 
