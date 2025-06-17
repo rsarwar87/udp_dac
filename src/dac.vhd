@@ -31,13 +31,17 @@ use IEEE.STD_LOGIC_1164.all;
 
 --! DAC controller to send 16 bit values to dac when trigger is issued
 entity dac_ad5760 is
+  generic (
+    N_BITS : integer := 24;
+    RESET : std_logic := '0' 
+    );
   port (
     sys_clk  : in std_logic; --! 25 mhz
     sys_rstn : in std_logic; --! Active low Reset
 
     trigger  : in std_logic; --! Initialize sending of data
-    dac_data : in std_logic_vector(23 downto 0); --!dac value to send
-    busy     : out std_logic;
+    dac_data : in std_logic_vector(N_BITS - 1 downto 0); --!dac value to send
+    busy     : out std_logic; --! operation in progress
 
     dac_sclk  : out std_logic; --! SPI clock
     dac_mosi  : out std_logic; --! FPGA to device data line
@@ -48,8 +52,6 @@ end dac_ad5760;
 
 architecture Behavioral of dac_ad5760 is
 
-  constant RESET       : std_logic := '0'; --! active low reset
-  constant N_BITS      : integer   := dac_data'length; --! nimbuer of bits
   constant SCLK_RISE   : integer   := 0; --! issue commands on rising edge                 
   constant SCLK_FALL   : integer   := 2; --! issue command on falling edge 
   constant SCLK_PERIOD : integer   := 4; --! clock divider

@@ -15,7 +15,8 @@ DAC controller to send 16 bit values to dac when trigger is issued
 | sys_clk   | in        | std_logic                     | 25 mhz                     |
 | sys_rstn  | in        | std_logic                     | Active low Reset           |
 | trigger   | in        | std_logic                     | Initialize sending of data |
-| dac_data  | in        | std_logic_vector(15 downto 0) | dac value to send          |
+| dac_data  | in        | std_logic_vector(23 downto 0) | dac value to send          |
+| busy      | out       | std_logic                     | operation in progress      |
 | dac_sclk  | out       | std_logic                     | SPI clock                  |
 | dac_mosi  | out       | std_logic                     | FPGA to device data line   |
 | dac_syncn | out       | std_logic                     | Sync register data to dac  |
@@ -33,7 +34,6 @@ DAC controller to send 16 bit values to dac when trigger is issued
 | sig_dac_sclk    | std_logic                             | output buffers                         |
 | sig_dac_mosi    | std_logic                             | output buffers                         |
 | sig_dac_syncn   | std_logic                             | output buffers                         |
-| sig_dac_ldn     | std_logic                             | output buffers                         |
 | dac_state       | T_DAC_STATE                           |                                        |
 
 ## Constants

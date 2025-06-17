@@ -28,15 +28,6 @@ use surf.SsiPkg.all;
 use surf.EthMacPkg.all;
 
 --! top level udp wrapper, implements resizing of axis stream
---! {reg: [
---!    { "name": "1",   "bits": 8, "attr": "RO" },
---!    {  "name": "len", "bits": 8, "attr": "RO" },
---!     { "name": "DAC0-ch0",   "bits": 16, "attr": "RO", "type": 4 },
---!     { "name": "DAC0-ch1",   "bits": 16, "attr": "RO", "type": 4 },
---!     { "name": "DAC0-ch2",   "bits": 16, "attr": "RO", "type": 4 },
---!     { "name": "DAC0-ch3",   "bits": 16, "attr": "RO", "type": 4 },
---!     { "name": "DAC1-ch0",   "bits": 16, "attr": "RO", "type": 3 },
---!]}
 entity udp_module is
   generic (
     SIMULATION_G   : boolean  := false;
