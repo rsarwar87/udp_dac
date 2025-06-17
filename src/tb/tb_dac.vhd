@@ -54,7 +54,7 @@ architecture Behavioral of tb_dac is
   signal send_dac : STD_LOGIC_VECTOR(3 downto 0) := "0000";
   signal clk, rst_n: std_logic := '0';
   signal counter, counter_prev : STD_LOGIC_VECTOR(31 downto 0):= (others => '0');
-  CONSTANT CLK_PERIOD : TIME := 500 ns;
+  CONSTANT CLK_PERIOD : TIME := 8 ns;
 begin
 
     Clk_process10 : PROCESS
@@ -108,7 +108,7 @@ begin
 
   end process;
   dac_loop : for i in 0 to 3 generate
-  dac_inist : entity work.dac_ad5760
+  dac_inist : entity work.dac_wrapper
     port map
     (
       sys_clk  => clk,

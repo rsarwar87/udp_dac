@@ -8,6 +8,13 @@
 
 top level udp wrapper, implements resizing of axis stream
 
+
+
+![alt text](wavedrom_Vz2q0.svg "title")
+
+ 
+
+
 ## Generics
 
 | Generic name               | Type     | Value | Description                                   |
@@ -29,12 +36,6 @@ top level udp wrapper, implements resizing of axis stream
 
 | Port name          | Direction | Type                                                     | Description |
 | ------------------ | --------- | -------------------------------------------------------- | ----------- |
-| s_client_tx_tdata  | in        | std_logic_vector(CLIENT_TX_WIDTH_BYTES * 8 - 1 downto 0) |             |
-| s_client_tx_tuser  | in        | std_logic_vector(1 downto 0)                             |             |
-| s_client_tx_tkeep  | in        | std_logic_vector(CLIENT_TX_WIDTH_BYTES - 1 downto 0)     |             |
-| s_client_tx_tlast  | in        | std_logic                                                |             |
-| s_client_tx_tvalid | in        | std_logic                                                |             |
-| s_client_tx_tready | out       | std_logic                                                |             |
 | m_client_rx_tdata  | out       | std_logic_vector(CLIENT_RX_WIDTH_BYTES * 8 - 1 downto 0) |             |
 | m_client_rx_tuser  | out       | std_logic_vector(1 downto 0)                             |             |
 | m_client_rx_tkeep  | out       | std_logic_vector(CLIENT_RX_WIDTH_BYTES - 1 downto 0)     |             |
@@ -74,6 +75,20 @@ top level udp wrapper, implements resizing of axis stream
 | remote_mac         | in        | std_logic_vector(47 downto 0)                            |             |
 | axi_clk            | in        | std_logic                                                |             |
 | axi_rst            | in        | std_logic                                                |             |
+| s_client           | in        | Virtual bus                                              |             |
+
+### Virtual Buses
+
+#### s_client
+
+| Port name          | Direction | Type                                                     | Description |
+| ------------------ | --------- | -------------------------------------------------------- | ----------- |
+| s_client_tx_tdata  | in        | std_logic_vector(CLIENT_TX_WIDTH_BYTES * 8 - 1 downto 0) |             |
+| s_client_tx_tuser  | in        | std_logic_vector(1 downto 0)                             |             |
+| s_client_tx_tkeep  | in        | std_logic_vector(CLIENT_TX_WIDTH_BYTES - 1 downto 0)     |             |
+| s_client_tx_tlast  | in        | std_logic                                                |             |
+| s_client_tx_tvalid | in        | std_logic                                                |             |
+| s_client_tx_tready | out       | std_logic                                                |             |
 
 ## Signals
 

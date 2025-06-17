@@ -39,60 +39,56 @@ entity Mars_AX3_PM3 is
   port (
 
     -- 50 MHz Oscillator
-    CLK50_R : in std_logic;
-    Rst_N   : in std_logic;
+    CLK50_R : in std_logic; --! sys clock
+    Rst_N   : in std_logic; --! sys reset, active low
 
     -- PL I2C
-    I2C_INT_N : in std_logic;
-    I2C_SCL   : inout std_logic;
-    I2C_SDA   : inout std_logic;
+    I2C_INT_N : in std_logic; --! i2c init_n
+    I2C_SCL   : inout std_logic; --! i2c clock
+    I2C_SDA   : inout std_logic; --! i2c data link
 
     -- LED
-    LED : out std_logic_vector(3 downto 0);
+    LED : out std_logic_vector(3 downto 0); --! SoM led
 
-    DATA_ACK  : out std_logic;
-    DATA_SENT : in std_logic;
+    DATA_ACK  : out std_logic; --! optical data ack
+    DATA_SENT : in std_logic; --! optical data sent
 
-    ADDRESS : in std_logic_vector(7 downto 0);
+    ADDRESS : in std_logic_vector(7 downto 0); --! address bits
 
     -- DACs
-    FMC_EXT_DAC_CLK   : inout std_logic;
-    FMC_DAC_CLK_DIR   : out std_logic;
-    FMC_DAC_RSTn      : out std_logic;
-    FMC_DAC_REF_RANGE : out std_logic;
+    --FMC_EXT_DAC_CLK   : inout std_logic; --! not sure, clock?
+    FMC_DAC_CLK_DIR   : out std_logic; --! not sure.
+    FMC_DAC_RSTn      : out std_logic; --! active low reset
+    FMC_DAC_REF_RANGE : out std_logic; --! dac range, not sure.
 
-    FMC_DAC_RANGE : out std_logic_vector(3 downto 0);
-    FMC_DAC_SDO   : in std_logic_vector(3 downto 0);
-    FMC_DAC_SDI   : out std_logic_vector(3 downto 0);
-    FMC_DAC_SCK   : out std_logic_vector(3 downto 0);
-    FMC_DAC_SYNCn : out std_logic_vector(3 downto 0);
-    FMC_DAC_LDn   : out std_logic_vector(3 downto 0);
+    FMC_DAC_RANGE : out std_logic_vector(3 downto 0); --! dac voltage select
+    FMC_DAC_SDO   : in std_logic_vector(3 downto 0); --! dac spi miso
+    FMC_DAC_SDI   : out std_logic_vector(3 downto 0); --! dac spi mosi
+    FMC_DAC_SCK   : out std_logic_vector(3 downto 0); --! dac spi clock
+    FMC_DAC_SYNCn : out std_logic_vector(3 downto 0); --! dac active load sync
+    FMC_DAC_LDn   : out std_logic_vector(3 downto 0); --! dac load register
 
     -- Gigabit Ethernet Interface
-    ETH_MDIO : inout std_logic;
-    ETH_MDC  : out std_logic;
+    ETH_MDIO : inout std_logic; --! ethernet media i/o
+    ETH_MDC  : out std_logic; --! ethernet media clock, 2 mhz
 
-    ETH_INT_N : in std_logic;
-    ETH_RST_N : out std_logic;
+    ETH_INIT_N : in std_logic; --! ethernet init complete
+    ETH_RST_N  : out std_logic; --! ethernet reset, active low
 
-    ETH_RXC    : in std_logic;
-    ETH_RX_CTL : in std_logic;
-    ETH_RXD    : in std_logic_vector(3 downto 0);
-    ETH_TXC    : out std_logic;
-    ETH_TX_CTL : out std_logic;
-    ETH_TXD    : out std_logic_vector(3 downto 0);
+    ETH_RXC    : in std_logic; --! ethernet rgmii rx clock
+    ETH_RX_CTL : in std_logic; --! ethernet rgmii rx control
+    ETH_RXD    : in std_logic_vector(3 downto 0); --! ethernet rgmii rx data
+    ETH_TXC    : out std_logic; --! ethernet rgmii tx clock
+    ETH_TX_CTL : out std_logic; --! ethernet rgmii tx control
+    ETH_TXD    : out std_logic_vector(3 downto 0); --! ethernet rgmii tx data
 
     -- UART
-    UART_RXD : in std_logic;
-    UART_TXD : out std_logic
+    UART_RXD : in std_logic; --! ethernet uart rx
+    UART_TXD : out std_logic --! ethernet uart tx
   );
 end Mars_AX3_PM3;
 
 architecture rtl of Mars_AX3_PM3 is
-  signal MDIO_mdio_i : std_logic := '0';
-  signal MDIO_mdio_o : std_logic := '0';
-  signal MDIO_mdio_t : std_logic := '0';
-
   signal clk50, clk125, clk25, clkfb, clk2 : std_logic;
   signal clk125b, clk25b, clkfbb, clk2b    : std_logic;
   signal rst150_n, rst25_n, Rst, locked    : std_logic;
@@ -105,10 +101,7 @@ architecture rtl of Mars_AX3_PM3 is
   signal gmii_tx_er : std_logic;
 
   type t_vector is array (0 to 3) of std_logic_vector(15 downto 0); -- vector 4 element
-  signal dac_data_prev : t_vector := (others => (others => '0'));
-  signal dac_data      : t_vector := (others => (others => '0'));
-  signal dac_data_sync : t_vector := (others => (others => '0'));
-  signal dac_data_out  : t_vector := (others => (others => '0'));
+  signal dac_data : t_vector := (others => (others => '0'));
 
   signal xgmiiRxd : std_logic_vector(63 downto 0) := (others => '0');
   signal xgmiiRxc : std_logic_vector(7 downto 0)  := (others => '0');
@@ -173,16 +166,30 @@ architecture rtl of Mars_AX3_PM3 is
   signal s_mac_rx_tvalid : std_logic;
   signal s_mac_rx_tready : std_logic;
   -- Static configuration (dma clock domain)
-  signal local_mac : std_logic_vector(47 downto 0) := x"ccfea9c5c001";
-  signal local_ip  : std_logic_vector(31 downto 0) := x"0a000001";
+  signal local_mac     : std_logic_vector(47 downto 0) := x"ccfea9c5c001";
+  signal local_ip      : std_logic_vector(31 downto 0) := x"0a000001";
+  signal local_mac_out : std_logic_vector(47 downto 0) := x"ccfea9c5c001";
+  signal local_ip_out  : std_logic_vector(31 downto 0) := x"0a000001";
 
-  signal remote_port        : std_logic_vector(15 downto 0) := x"cc01";
-  signal remote_ip          : std_logic_vector(31 downto 0) := x"abbc0011";
-  signal remote_mac         : std_logic_vector(47 downto 0) := x"ccfeaabbc001";
-  signal Eth_status         : std_logic;
-  signal conversion_running : std_logic;
-  signal error_code         : std_logic_vector(2 downto 0);
+  signal remote_port          : std_logic_vector(15 downto 0) := x"cc01";
+  signal remote_ip            : std_logic_vector(31 downto 0) := x"abbc0011";
+  signal remote_mac           : std_logic_vector(47 downto 0) := x"ccfeaabbc001";
+  signal addr_sw              : std_logic_vector(7 downto 0);
+  signal Eth_status, Eth_init : std_logic;
+  signal conversion_running   : std_logic;
+  signal error_code           : std_logic_vector(2 downto 0);
+
+  attribute MARK_DEBUG                                               : string;
+  attribute MARK_DEBUG of error_code, conversion_running, Eth_status : signal is "TRUE";
+  attribute MARK_DEBUG of local_ip_out, Eth_init      : signal is "TRUE";
+  attribute MARK_DEBUG of addr_sw                                    : signal is "TRUE";
 begin
+  process (clk125) begin
+    if rising_edge(clk125) then
+      Eth_init <= ETH_INIT_N;
+      addr_sw  <= ADDRESS;
+    end if;
+  end process;
   Ethernet_MDIO_Interface_inst : entity work.Ethernet_MDIO_Interface
     port map
     (
@@ -193,7 +200,8 @@ begin
       error_code         => error_code
     );
   ETH_MDC <= clk2;
-
+  FMC_DAC_CLK_DIR <= locked;
+  --FMC_EXT_DAC_CLK <= '0';
   local_mac(15 downto 8) <= ADDRESS;
   local_mac(7 downto 0)  <= ADDRESS;
   local_ip(7 downto 0)   <= ADDRESS;
@@ -226,7 +234,7 @@ begin
       dac_out_2       => dac_data(2),
       dac_out_3       => dac_data(3),
       ack             => ack,
-      led             => led,
+      led             => led(1 downto 0),
       ADDRESS         => ADDRESS
     );
 
@@ -288,8 +296,8 @@ begin
 
       local_mac     => local_mac,
       local_ip      => local_ip,
-      local_mac_out => open,
-      local_ip_out  => open,
+      local_mac_out => local_mac_out,
+      local_ip_out  => local_ip_out,
       remote_port   => remote_port,
       remote_ip     => remote_ip,
       remote_mac    => remote_mac,
@@ -385,7 +393,7 @@ begin
     );
 
   dac_loop : for i in 0 to 3 generate
-    dac_inist : entity work.dac_ad5760
+    dac_inist : entity work.dac_wrapper
       port map
       (
         sys_clk  => clk25,
@@ -404,17 +412,17 @@ begin
   MMCME2_BASE_inst : MMCME2_BASE
   generic map(
     BANDWIDTH       => "OPTIMIZED", -- Jitter programming (OPTIMIZED, HIGH, LOW)
-    CLKFBOUT_MULT_F => 5.0, -- Multiply value for all CLKOUT (2.000-64.000).
+    CLKFBOUT_MULT_F => 12.5, -- Multiply value for all CLKOUT (2.000-64.000).
     CLKFBOUT_PHASE  => 0.0, -- Phase offset in degrees of CLKFB (-360.000-360.000).
-    CLKIN1_PERIOD   => 5.0, -- Input clock period in ns to ps resolution (i.e. 33.333 is 30 MHz).
+    CLKIN1_PERIOD   => 20.0, -- Input clock period in ns to ps resolution (i.e. 33.333 is 30 MHz).
     -- CLKOUT0_DIVIDE - CLKOUT6_DIVIDE: Divide amount for each CLKOUT (1-128)
-    CLKOUT1_DIVIDE   => 2,
-    CLKOUT2_DIVIDE   => 10,
-    CLKOUT3_DIVIDE   => 125,
+    CLKOUT1_DIVIDE   => 25,
+    CLKOUT2_DIVIDE   => 125,
+    CLKOUT3_DIVIDE   => 1,
     CLKOUT4_DIVIDE   => 1,
     CLKOUT5_DIVIDE   => 1,
     CLKOUT6_DIVIDE   => 1,
-    CLKOUT0_DIVIDE_F => 1.0, -- Divide amount for CLKOUT0 (1.000-128.000).
+    CLKOUT0_DIVIDE_F => 5.0, -- Divide amount for CLKOUT0 (1.000-128.000).
     -- CLKOUT0_DUTY_CYCLE - CLKOUT6_DUTY_CYCLE: Duty cycle for each CLKOUT (0.01-0.99).
     CLKOUT0_DUTY_CYCLE => 0.5,
     CLKOUT1_DUTY_CYCLE => 0.5,
@@ -443,7 +451,7 @@ begin
     CLKOUT0B => open, -- 1-bit output: Inverted CLKOUT0
     CLKOUT1  => clk25b, -- 1-bit output: CLKOUT1
     CLKOUT1B => open, -- 1-bit output: Inverted CLKOUT1
-    CLKOUT2  => clk2, -- 1-bit output: CLKOUT2
+    CLKOUT2  => clk2b, -- 1-bit output: CLKOUT2
     CLKOUT2B => open, -- 1-bit output: Inverted CLKOUT2
     CLKOUT3  => open, -- 1-bit output: CLKOUT3
     CLKOUT3B => open, -- 1-bit output: Inverted CLKOUT3
@@ -503,20 +511,32 @@ begin
       clk         => clk125,
       en          => '1',
       trigger_in  => ack,
-      trigger_out => DATA_ACK
+      trigger_out => led(3)
     );
---  pulse_train_inst : entity work.pulse_train
---    generic map(
---      CYCLES   => 1250000,
---      INVERTED => '0'
---    )
---    port map
---    (
---      clk         => clk25,
---      en          => '1',
---      trigger_in  => send_trig,
---      trigger_out => DATA_SENT
---    );
+    pulse_train3_inst : entity work.pulse_train
+      generic map(
+        CYCLES   => 1250000,
+        INVERTED => '0'
+      )
+      port map
+      (
+        clk         => clk25,
+        en          => '1',
+        trigger_in  => send_trig,
+        trigger_out => led(2)
+      );
+    pulse_train_inst : entity work.pulse_train
+      generic map(
+        CYCLES   => 1250000,
+        INVERTED => '0'
+      )
+      port map
+      (
+        clk         => clk25,
+        en          => '1',
+        trigger_in  => send_trig,
+        trigger_out => DATA_ACK
+      );
 
   process (clk125)
   begin
@@ -576,8 +596,8 @@ begin
   clk2_inst : BUFG
   port map
   (
-    O => clk2b, -- 1-bit output: Clock output
-    I => clk2 -- 1-bit input: Clock input
+    O => clk2, -- 1-bit output: Clock output
+    I => clk2b -- 1-bit input: Clock input
   );
   clk125_inst : BUFG
   port map

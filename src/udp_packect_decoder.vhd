@@ -8,6 +8,8 @@ use UNISIM.vcomponents.all;
 library xpm;
 use xpm.vcomponents.all;
 --! udp_dac packet decoder. also handles self tests
+--! packet description
+--! 
 entity udp_packect_decoder is
   generic (
     START_ADDRESS : positive := 110     --! first possible address of dac unit
@@ -32,7 +34,7 @@ entity udp_packect_decoder is
     dac_out_2 : out std_logic_vector(15 downto 0);  --! dac 2 data
     dac_out_3 : out std_logic_vector(15 downto 0);  --! dac 3 data
 
-    led : out std_logic_vector(3 downto 0);  --! status led
+    led : out std_logic_vector(1 downto 0);  --! status led
 
     ADDRESS : in std_logic_vector(7 downto 0)  --! device led
 
@@ -153,7 +155,8 @@ begin
     elsif rising_edge(clk) then
       counter_prev  <= counter;
       counter       <= counter + '1';
-      led(0)        <= counter(29);
+      led(0)        <= counter(25);
+      led(1)        <= '1';
       send_dac      <= (others => '0');
       dac_data_prev <= dac_data;
       if address = x"00" then

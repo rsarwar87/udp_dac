@@ -28,6 +28,15 @@ use surf.SsiPkg.all;
 use surf.EthMacPkg.all;
 
 --! top level udp wrapper, implements resizing of axis stream
+--! {reg: [
+--!    { "name": "1",   "bits": 8, "attr": "RO" },
+--!    {  "name": "len", "bits": 8, "attr": "RO" },
+--!     { "name": "DAC0-ch0",   "bits": 16, "attr": "RO", "type": 4 },
+--!     { "name": "DAC0-ch1",   "bits": 16, "attr": "RO", "type": 4 },
+--!     { "name": "DAC0-ch2",   "bits": 16, "attr": "RO", "type": 4 },
+--!     { "name": "DAC0-ch3",   "bits": 16, "attr": "RO", "type": 4 },
+--!     { "name": "DAC1-ch0",   "bits": 16, "attr": "RO", "type": 3 },
+--!]}
 entity udp_module is
   generic (
     SIMULATION_G   : boolean  := false;
@@ -47,49 +56,60 @@ entity udp_module is
   );
   port (
     -- CLIENT AXI-Stream Interface
+    --! @virtualbus s_client_tx @dir in
     s_client_tx_tdata  : in std_logic_vector(CLIENT_TX_WIDTH_BYTES * 8 - 1 downto 0);
     s_client_tx_tuser  : in std_logic_vector(1 downto 0);
     s_client_tx_tkeep  : in std_logic_vector(CLIENT_TX_WIDTH_BYTES - 1 downto 0);
     s_client_tx_tlast  : in std_logic;
     s_client_tx_tvalid : in std_logic;
     s_client_tx_tready : out std_logic;
+    --! @end
 
+    --! @virtualbus m_client_rx @dir out
     m_client_rx_tdata  : out std_logic_vector(CLIENT_RX_WIDTH_BYTES * 8 - 1 downto 0);
     m_client_rx_tuser  : out std_logic_vector(1 downto 0);
     m_client_rx_tkeep  : out std_logic_vector(CLIENT_RX_WIDTH_BYTES - 1 downto 0);
     m_client_rx_tlast  : out std_logic;
     m_client_rx_tvalid : out std_logic;
     m_client_rx_tready : in std_logic;
+    --! @end
 
-    -- SERVER AXI-Stream Interface
+    --! @virtualbus s_server_tx @dir in
     s_server_tx_tdata  : in std_logic_vector(SERVER_TX_WIDTH_BYTES * 8 - 1 downto 0);
     s_server_tx_tuser  : in std_logic_vector(1 downto 0);
     s_server_tx_tkeep  : in std_logic_vector(SERVER_TX_WIDTH_BYTES - 1 downto 0);
     s_server_tx_tlast  : in std_logic;
     s_server_tx_tvalid : in std_logic;
     s_server_tx_tready : out std_logic;
+    --! @end
 
+    --! @virtualbus m_server_rx @dir out
     m_server_rx_tdata  : out std_logic_vector(SERVER_RX_WIDTH_BYTES * 8 - 1 downto 0);
     m_server_rx_tuser  : out std_logic_vector(1 downto 0);
     m_server_rx_tkeep  : out std_logic_vector(SERVER_RX_WIDTH_BYTES - 1 downto 0);
     m_server_rx_tlast  : out std_logic;
     m_server_rx_tvalid : out std_logic;
     m_server_rx_tready : in std_logic;
+    --! @end
 
     -- MAC AXI tream Interface
+    --! @virtualbus m_mac_tx @dir out
     m_intf_tx_tdata  : out std_logic_vector(127 downto 0);
     m_intf_tx_tuser  : out std_logic_vector(1 downto 0);
     m_intf_tx_tkeep  : out std_logic_vector(15 downto 0);
     m_intf_tx_tlast  : out std_logic;
     m_intf_tx_tvalid : out std_logic;
     m_intf_tx_tready : in std_logic;
+    --! @end
 
+    --! @virtualbus s_mac_rx @dir in
     s_intf_rx_tdata  : in std_logic_vector(127 downto 0);
     s_intf_rx_tuser  : in std_logic_vector(1 downto 0);
     s_intf_rx_tkeep  : in std_logic_vector(15 downto 0);
     s_intf_rx_tlast  : in std_logic;
     s_intf_rx_tvalid : in std_logic;
     s_intf_rx_tready : out std_logic;
+    --! @end
     -- Static configuration (dma clock domain)
     local_mac     : in std_logic_vector(47 downto 0);
     local_ip      : in std_logic_vector(31 downto 0);
@@ -263,6 +283,7 @@ begin
       axiRst => not axi_rst
     );
 
+  
   --! Server RX axis stream resize
   SRXResize_inst : entity surf.AxiStreamResize
     generic map(

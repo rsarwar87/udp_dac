@@ -119,7 +119,7 @@ set_property -dict {PACKAGE_PIN U17   IOSTANDARD LVCMOS25  } [get_ports {ETH_TXD
 set_property -dict {PACKAGE_PIN U18   IOSTANDARD LVCMOS25  } [get_ports {ETH_TXD[3]}]
 set_property -dict {PACKAGE_PIN N16   IOSTANDARD LVCMOS25  } [get_ports {ETH_TXC}]
 set_property -dict {PACKAGE_PIN N14   IOSTANDARD LVCMOS25  } [get_ports {ETH_MDIO}]
-set_property -dict {PACKAGE_PIN T15   IOSTANDARD LVCMOS25  } [get_ports {ETH_INT_N}]
+set_property -dict {PACKAGE_PIN T15   IOSTANDARD LVCMOS25  } [get_ports {ETH_INIT_N}]
 set_property -dict {PACKAGE_PIN M13   IOSTANDARD LVCMOS25  } [get_ports {ETH_RST_N}]
 set_property -dict {PACKAGE_PIN R16   IOSTANDARD LVCMOS25  } [get_ports {ETH_RX_CTL}]
 set_property -dict {PACKAGE_PIN T16   IOSTANDARD LVCMOS25  } [get_ports {ETH_TX_CTL}]
