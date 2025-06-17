@@ -504,7 +504,7 @@ begin
   pulse_train2_inst : entity work.pulse_train
     generic map(
       CYCLES   => 1250000,
-      INVERTED => '0'
+      INVERTED => '1'
     )
     port map
     (
@@ -516,7 +516,7 @@ begin
     pulse_train3_inst : entity work.pulse_train
       generic map(
         CYCLES   => 1250000,
-        INVERTED => '0'
+        INVERTED => '1'
       )
       port map
       (
@@ -528,7 +528,7 @@ begin
     pulse_train_inst : entity work.pulse_train
       generic map(
         CYCLES   => 1250000,
-        INVERTED => '0'
+        INVERTED => '1'
       )
       port map
       (
