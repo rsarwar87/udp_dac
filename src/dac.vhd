@@ -32,26 +32,27 @@ use IEEE.STD_LOGIC_1164.all;
 --! DAC controller to send 16 bit values to dac when trigger is issued
 entity dac_ad5760 is
   port (
-    sys_clk  : in std_logic;    --! 25 mhz
-    sys_rstn : in std_logic;    --! Active low Reset
+    sys_clk  : in std_logic; --! 25 mhz
+    sys_rstn : in std_logic; --! Active low Reset
 
-    trigger  : in std_logic;    --! Initialize sending of data
-    dac_data : in std_logic_vector(15 downto 0); --!dac value to send
+    trigger  : in std_logic; --! Initialize sending of data
+    dac_data : in std_logic_vector(23 downto 0); --!dac value to send
+    busy     : out std_logic;
 
-    dac_sclk  : out std_logic;  --! SPI clock
-    dac_mosi  : out std_logic;  --! FPGA to device data line
-    dac_syncn : out std_logic;  --! Sync register data to dac
-    dac_ldn   : out std_logic   --! load register
+    dac_sclk  : out std_logic; --! SPI clock
+    dac_mosi  : out std_logic; --! FPGA to device data line
+    dac_syncn : out std_logic; --! Sync register data to dac
+    dac_ldn   : out std_logic --! load register
   );
 end dac_ad5760;
 
 architecture Behavioral of dac_ad5760 is
 
-  constant RESET       : std_logic := '0';               --! active low reset
-  constant N_BITS      : integer   := dac_data'length;   --! nimbuer of bits
-  constant SCLK_RISE   : integer   := 0;                 --! issue commands on rising edge                 
-  constant SCLK_FALL   : integer   := 2;                 --! issue command on falling edge 
-  constant SCLK_PERIOD : integer   := 4;                 --! clock divider
+  constant RESET       : std_logic := '0'; --! active low reset
+  constant N_BITS      : integer   := dac_data'length; --! nimbuer of bits
+  constant SCLK_RISE   : integer   := 0; --! issue commands on rising edge                 
+  constant SCLK_FALL   : integer   := 2; --! issue command on falling edge 
+  constant SCLK_PERIOD : integer   := 4; --! clock divider
 
   --! spi clock generator
   signal sig_sclk_timer : integer range 0 to SCLK_PERIOD - 1 := 0;
@@ -63,13 +64,12 @@ architecture Behavioral of dac_ad5760 is
   --! output shift register
   signal sig_dac_data_sr : std_logic_vector(N_BITS - 1 downto 0) := (others => '0');
   --! bit count
-  signal sig_bit_count   : integer range 0 to N_BITS             := 0;
+  signal sig_bit_count : integer range 0 to N_BITS := 0;
 
   --! output signals
   signal sig_dac_sclk  : std_logic := '0'; --! output buffers  
   signal sig_dac_mosi  : std_logic := '0'; --! output buffers
   signal sig_dac_syncn : std_logic := '0'; --! output buffers
-  signal sig_dac_ldn   : std_logic := '0'; --! output buffers
 
   -- state machine
   type T_DAC_STATE is (
@@ -133,7 +133,9 @@ begin
         sig_dac_mosi    <= '0';
         sig_dac_data_sr <= (others => '0');
         sig_bit_count   <= 0;
+        busy            <= '1';
       else
+        busy <= '1';
 
         case dac_state is
 
@@ -143,6 +145,7 @@ begin
 
             -- idle, wait for trigger
           when dac_state_idle =>
+            busy            <= '0';
             sig_dac_syncn   <= '1';
             sig_dac_mosi    <= '0';
             sig_dac_data_sr <= (others => '0');
@@ -166,16 +169,20 @@ begin
 
             -- write data out to DAC on falling edge of DAC SCLK
           when dac_state_write =>
-            sig_dac_syncn <= '0';
-
-            if sig_sclk_timer = SCLK_FALL then
-              if sig_bit_count = N_BITS then
-                dac_state <= dac_state_idle;
-              else
-                sig_dac_data_sr <= sig_dac_data_sr(sig_dac_data_sr'left - 1 downto 0) & '1';
-                sig_dac_mosi    <= sig_dac_data_sr(sig_dac_data_sr'left);
-                sig_bit_count   <= sig_bit_count + 1;
-              end if;
+            if sig_sclk_timer = SCLK_FALL + 1 and sig_bit_count = N_BITS then
+              sig_dac_syncn <= '1';
+              dac_state     <= dac_state_idle;
+            end if;
+            if sig_sclk_timer = SCLK_RISE then
+              --if sig_bit_count = N_BITS then
+              --  sig_dac_syncn <= '1';
+              --  dac_state <= dac_state_idle;
+              --else
+              sig_dac_syncn   <= '0';
+              sig_dac_data_sr <= sig_dac_data_sr(sig_dac_data_sr'left - 1 downto 0) & '1';
+              sig_dac_mosi    <= sig_dac_data_sr(sig_dac_data_sr'left);
+              sig_bit_count   <= sig_bit_count + 1;
+              --end if;
             end if;
 
           when others =>
