@@ -42,7 +42,9 @@ set_property BITSTREAM.CONFIG.UNUSEDPIN PULLNONE [current_design]
  
 # 50 MHz Oscillator
 set_property -dict {PACKAGE_PIN L16   IOSTANDARD LVCMOS25  } [get_ports {CLK50_R}]
+create_clock -period 20.000 -name CLK50_R [get_ports CLK50_R]
 set_property -dict {PACKAGE_PIN P17   IOSTANDARD LVCMOS25  } [get_ports {Clk50_DDR}]
+create_clock -period 20.000 -name Clk50_DDR [get_ports Clk50_DDR]
 
 set_property -dict {PACKAGE_PIN K2   IOSTANDARD LVCMOS25  } [get_ports {DATA_SENT}]
 set_property -dict {PACKAGE_PIN K1   IOSTANDARD LVCMOS25  } [get_ports {DATA_ACK}]
@@ -130,6 +132,8 @@ set_property SLEW FAST [get_ports {ETH_TXD[1]}]
 set_property SLEW FAST [get_ports {ETH_TXD[2]}]
 set_property SLEW FAST [get_ports {ETH_TXD[3]}]
 
+create_clock -period 8.000 -name ETH_RXC [get_ports ETH_RXC]
+create_clock -period 8.000 -name ETH_TXC [get_ports ETH_TXC]
 
 # Rst_N
 set_property -dict {PACKAGE_PIN N15   IOSTANDARD LVCMOS25  } [get_ports {Rst_N}]

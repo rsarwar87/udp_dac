@@ -89,6 +89,9 @@ entity Mars_AX3_PM3 is
 end Mars_AX3_PM3;
 
 architecture rtl of Mars_AX3_PM3 is
+  signal clk1 : std_logic;
+  signal clk200, clk200b : std_logic;
+  signal clk125s, clk125sb : std_logic;
   signal clk50, clk125, clk25, clkfb, clk2 : std_logic;
   signal clk125b, clk25b, clkfbb, clk2b    : std_logic;
   signal rst150_n, rst25_n, Rst, locked    : std_logic;
@@ -179,27 +182,70 @@ architecture rtl of Mars_AX3_PM3 is
   signal conversion_running   : std_logic;
   signal error_code           : std_logic_vector(2 downto 0);
 
+  signal link_status   : std_logic;
+  signal clock_speed   : std_logic_vector(1 downto 0);
+  signal duplex_status : std_logic;
+  signal update        : std_logic;
+
+    signal MDIO_mdio_i : std_logic := '0';
+  signal MDIO_mdio_o : std_logic := '0';
+  signal MDIO_mdio_t : std_logic := '0';
+
   attribute MARK_DEBUG                                               : string;
-  attribute MARK_DEBUG of error_code, conversion_running, Eth_status : signal is "TRUE";
-  attribute MARK_DEBUG of local_ip_out, Eth_init      : signal is "TRUE";
-  attribute MARK_DEBUG of addr_sw                                    : signal is "TRUE";
+  --attribute MARK_DEBUG of error_code, conversion_running, Eth_status : signal is "TRUE";
+  attribute MARK_DEBUG of local_ip_out, Eth_init                     : signal is "TRUE";
+  attribute MARK_DEBUG of addr_sw, update                            : signal is "TRUE";
+  attribute MARK_DEBUG of link_status,  clock_speed,  duplex_status  : signal is "TRUE";
+  attribute IODELAY_GROUP                                            : string;
+  attribute IODELAY_GROUP of IDELAYCTRL_inst                         : label is "eth_delay";
+
 begin
+    mdio_MDIO_iobuf: component IOBUF
+      port map (
+      I => MDIO_mdio_o,
+      IO => ETH_MDIO,
+      O => MDIO_mdio_i,
+      T => MDIO_mdio_t
+  );
   process (clk125) begin
     if rising_edge(clk125) then
       Eth_init <= ETH_INIT_N;
       addr_sw  <= ADDRESS;
     end if;
   end process;
-  Ethernet_MDIO_Interface_inst : entity work.Ethernet_MDIO_Interface
-    port map
-    (
-      clk_2MHz           => clk2,
-      MDIO               => ETH_MDIO,
-      Eth_status         => eth_status,
-      conversion_running => conversion_running,
-      error_code         => error_code
-    );
-  ETH_MDC <= clk2;
+  clock_divider_inst: entity work.clock_divider
+   generic map(
+      BUFGG => true,
+      DIVIDE_BY => 10
+  )
+   port map(
+      clk_in => clk2,
+      reset => not locked,
+      clk_out => clk1
+  );
+
+  mdio_wrapper_inst: entity work.mdio_wrapper
+   port map(
+      clk => clk125,
+      reset_n => rst150_n,
+      MDIO_Clk => clk1,
+      MDIO_PHY_AD => "00011",
+      PHY_MDIO_I => MDIO_mdio_i,
+      PHY_MDIO_O => MDIO_mdio_o,
+      PHY_MDIO_T => MDIO_mdio_t,
+      PHY_MDC => ETH_MDC
+  );
+
+ -- Ethernet_MDIO_Interface_inst : entity work.Ethernet_MDIO_Interface
+ --   port map
+ --   (
+ --     clk_2MHz           => clk1,
+ --     MDIO               => ETH_MDIO,
+ --     Eth_status         => eth_status,
+ --     conversion_running => conversion_running,
+ --     error_code         => error_code
+ --   );
+  --ETH_MDC         <= clk2;
   FMC_DAC_CLK_DIR <= locked;
   --FMC_EXT_DAC_CLK <= '0';
   local_mac(15 downto 8) <= ADDRESS;
@@ -370,6 +416,11 @@ begin
   rgmii_to_gmii_rx_inst : entity work.rgmii_to_gmii_rx
     port map
     (
+      link_status   => link_status,
+      clock_speed   => clock_speed,
+      duplex_status => duplex_status,
+      update        => update,
+
       gmii_rx_dv => gmii_rx_dv,
       gmii_rx_er => gmii_rx_er,
       gmii_rxd   => gmii_rxd,
@@ -382,6 +433,7 @@ begin
     port map
     (
       clk125 => clk125, -- 125 MHz system clock
+      clk125s => clk125s, -- 125 MHz system clock
 
       gmii_txd   => gmii_txd,
       gmii_tx_en => gmii_tx_en,
@@ -408,21 +460,33 @@ begin
         dac_ldn   => FMC_DAC_LDn(i)
       );
   end generate;
+  -- <-----Cut code below this line and paste into the architecture body---->
 
+  -- IDELAYCTRL: IDELAYE2/ODELAYE2 Tap Delay Value Control
+  --             Artix-7
+  -- Xilinx HDL Language Template, version 2022.2
+
+  IDELAYCTRL_inst : IDELAYCTRL
+  port map
+  (
+    RDY    => open, -- 1-bit output: Ready output
+    REFCLK => clk200, -- 1-bit input: Reference clock input
+    RST    => not locked -- 1-bit input: Active high reset input
+  );
   MMCME2_BASE_inst : MMCME2_BASE
   generic map(
     BANDWIDTH       => "OPTIMIZED", -- Jitter programming (OPTIMIZED, HIGH, LOW)
-    CLKFBOUT_MULT_F => 12.5, -- Multiply value for all CLKOUT (2.000-64.000).
+    CLKFBOUT_MULT_F => 20.0, -- Multiply value for all CLKOUT (2.000-64.000).
     CLKFBOUT_PHASE  => 0.0, -- Phase offset in degrees of CLKFB (-360.000-360.000).
     CLKIN1_PERIOD   => 20.0, -- Input clock period in ns to ps resolution (i.e. 33.333 is 30 MHz).
     -- CLKOUT0_DIVIDE - CLKOUT6_DIVIDE: Divide amount for each CLKOUT (1-128)
-    CLKOUT1_DIVIDE   => 25,
-    CLKOUT2_DIVIDE   => 125,
-    CLKOUT3_DIVIDE   => 1,
-    CLKOUT4_DIVIDE   => 1,
+    CLKOUT1_DIVIDE   => 20,
+    CLKOUT2_DIVIDE   => 100,
+    CLKOUT3_DIVIDE   => 5,
+    CLKOUT4_DIVIDE   => 8,
     CLKOUT5_DIVIDE   => 1,
     CLKOUT6_DIVIDE   => 1,
-    CLKOUT0_DIVIDE_F => 5.0, -- Divide amount for CLKOUT0 (1.000-128.000).
+    CLKOUT0_DIVIDE_F => 8.0, -- Divide amount for CLKOUT0 (1.000-128.000).
     -- CLKOUT0_DUTY_CYCLE - CLKOUT6_DUTY_CYCLE: Duty cycle for each CLKOUT (0.01-0.99).
     CLKOUT0_DUTY_CYCLE => 0.5,
     CLKOUT1_DUTY_CYCLE => 0.5,
@@ -436,7 +500,7 @@ begin
     CLKOUT1_PHASE   => 0.0,
     CLKOUT2_PHASE   => 0.0,
     CLKOUT3_PHASE   => 0.0,
-    CLKOUT4_PHASE   => 0.0,
+    CLKOUT4_PHASE   => 90.0,
     CLKOUT5_PHASE   => 0.0,
     CLKOUT6_PHASE   => 0.0,
     CLKOUT4_CASCADE => FALSE, -- Cascade CLKOUT4 counter with CLKOUT6 (FALSE, TRUE)
@@ -453,9 +517,9 @@ begin
     CLKOUT1B => open, -- 1-bit output: Inverted CLKOUT1
     CLKOUT2  => clk2b, -- 1-bit output: CLKOUT2
     CLKOUT2B => open, -- 1-bit output: Inverted CLKOUT2
-    CLKOUT3  => open, -- 1-bit output: CLKOUT3
+    CLKOUT3  => clk200b, -- 1-bit output: CLKOUT3
     CLKOUT3B => open, -- 1-bit output: Inverted CLKOUT3
-    CLKOUT4  => open, -- 1-bit output: CLKOUT4
+    CLKOUT4  => clk125sb, -- 1-bit output: CLKOUT4
     CLKOUT5  => open, -- 1-bit output: CLKOUT5
     CLKOUT6  => open, -- 1-bit output: CLKOUT6
     -- Feedback Clocks: 1-bit (each) output: Clock feedback ports
@@ -513,30 +577,30 @@ begin
       trigger_in  => ack,
       trigger_out => led(3)
     );
-    pulse_train3_inst : entity work.pulse_train
-      generic map(
-        CYCLES   => 1250000,
-        INVERTED => '1'
-      )
-      port map
-      (
-        clk         => clk25,
-        en          => '1',
-        trigger_in  => send_trig,
-        trigger_out => led(2)
-      );
-    pulse_train_inst : entity work.pulse_train
-      generic map(
-        CYCLES   => 1250000,
-        INVERTED => '1'
-      )
-      port map
-      (
-        clk         => clk25,
-        en          => '1',
-        trigger_in  => send_trig,
-        trigger_out => DATA_ACK
-      );
+  pulse_train3_inst : entity work.pulse_train
+    generic map(
+      CYCLES   => 1250000,
+      INVERTED => '1'
+    )
+    port map
+    (
+      clk         => clk25,
+      en          => '1',
+      trigger_in  => send_trig,
+      trigger_out => led(2)
+    );
+  pulse_train_inst : entity work.pulse_train
+    generic map(
+      CYCLES   => 1250000,
+      INVERTED => '1'
+    )
+    port map
+    (
+      clk         => clk25,
+      en          => '1',
+      trigger_in  => send_trig,
+      trigger_out => DATA_ACK
+    );
 
   process (clk125)
   begin
@@ -610,6 +674,18 @@ begin
   (
     O => clk25, -- 1-bit output: Clock output
     I => clk25b -- 1-bit input: Clock input
+  );
+  BUFG200s_inst : BUFG
+  port map
+  (
+    O => clk125s, -- 1-bit output: Clock output
+    I => clk125sb -- 1-bit input: Clock input
+  );
+  BUFG200_inst : BUFG
+  port map
+  (
+    O => clk200, -- 1-bit output: Clock output
+    I => clk200b -- 1-bit input: Clock input
   );
   BUFG_inst : BUFG
   port map

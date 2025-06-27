@@ -1,8 +1,12 @@
+
+
+
+
 create_debug_core u_ila_0 ila
 set_property ALL_PROBE_SAME_MU true [get_debug_cores u_ila_0]
 set_property ALL_PROBE_SAME_MU_CNT 1 [get_debug_cores u_ila_0]
 set_property C_ADV_TRIGGER false [get_debug_cores u_ila_0]
-set_property C_DATA_DEPTH 4096 [get_debug_cores u_ila_0]
+set_property C_DATA_DEPTH 2048 [get_debug_cores u_ila_0]
 set_property C_EN_STRG_QUAL false [get_debug_cores u_ila_0]
 set_property C_INPUT_PIPE_STAGES 0 [get_debug_cores u_ila_0]
 set_property C_TRIGIN_EN false [get_debug_cores u_ila_0]
@@ -10,282 +14,416 @@ set_property C_TRIGOUT_EN false [get_debug_cores u_ila_0]
 set_property port_width 1 [get_debug_ports u_ila_0/clk]
 connect_debug_port u_ila_0/clk [get_nets [list clk125]]
 set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe0]
-set_property port_width 32 [get_debug_ports u_ila_0/probe0]
-connect_debug_port u_ila_0/probe0 [get_nets [list {decoder/addr[0]} {decoder/addr[1]} {decoder/addr[2]} {decoder/addr[3]} {decoder/addr[4]} {decoder/addr[5]} {decoder/addr[6]} {decoder/addr[7]} {decoder/addr[8]} {decoder/addr[9]} {decoder/addr[10]} {decoder/addr[11]} {decoder/addr[12]} {decoder/addr[13]} {decoder/addr[14]} {decoder/addr[15]} {decoder/addr[16]} {decoder/addr[17]} {decoder/addr[18]} {decoder/addr[19]} {decoder/addr[20]} {decoder/addr[21]} {decoder/addr[22]} {decoder/addr[23]} {decoder/addr[24]} {decoder/addr[25]} {decoder/addr[26]} {decoder/addr[27]} {decoder/addr[28]} {decoder/addr[29]} {decoder/addr[30]} {decoder/addr[31]}]]
+set_property port_width 8 [get_debug_ports u_ila_0/probe0]
+connect_debug_port u_ila_0/probe0 [get_nets [list {addr_sw[0]} {addr_sw[1]} {addr_sw[2]} {addr_sw[3]} {addr_sw[4]} {addr_sw[5]} {addr_sw[6]} {addr_sw[7]}]]
 create_debug_port u_ila_0 probe
 set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe1]
 set_property port_width 16 [get_debug_ports u_ila_0/probe1]
-connect_debug_port u_ila_0/probe1 [get_nets [list {decoder/dac_data_buffer[0]_8[0]} {decoder/dac_data_buffer[0]_8[1]} {decoder/dac_data_buffer[0]_8[2]} {decoder/dac_data_buffer[0]_8[3]} {decoder/dac_data_buffer[0]_8[4]} {decoder/dac_data_buffer[0]_8[5]} {decoder/dac_data_buffer[0]_8[6]} {decoder/dac_data_buffer[0]_8[7]} {decoder/dac_data_buffer[0]_8[8]} {decoder/dac_data_buffer[0]_8[9]} {decoder/dac_data_buffer[0]_8[10]} {decoder/dac_data_buffer[0]_8[11]} {decoder/dac_data_buffer[0]_8[12]} {decoder/dac_data_buffer[0]_8[13]} {decoder/dac_data_buffer[0]_8[14]} {decoder/dac_data_buffer[0]_8[15]}]]
+connect_debug_port u_ila_0/probe1 [get_nets [list {mdio_wrapper_inst/mdio_reg_strapo[0]} {mdio_wrapper_inst/mdio_reg_strapo[1]} {mdio_wrapper_inst/mdio_reg_strapo[2]} {mdio_wrapper_inst/mdio_reg_strapo[3]} {mdio_wrapper_inst/mdio_reg_strapo[4]} {mdio_wrapper_inst/mdio_reg_strapo[5]} {mdio_wrapper_inst/mdio_reg_strapo[6]} {mdio_wrapper_inst/mdio_reg_strapo[7]} {mdio_wrapper_inst/mdio_reg_strapo[8]} {mdio_wrapper_inst/mdio_reg_strapo[9]} {mdio_wrapper_inst/mdio_reg_strapo[10]} {mdio_wrapper_inst/mdio_reg_strapo[11]} {mdio_wrapper_inst/mdio_reg_strapo[12]} {mdio_wrapper_inst/mdio_reg_strapo[13]} {mdio_wrapper_inst/mdio_reg_strapo[14]} {mdio_wrapper_inst/mdio_reg_strapo[15]}]]
 create_debug_port u_ila_0 probe
 set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe2]
 set_property port_width 16 [get_debug_ports u_ila_0/probe2]
-connect_debug_port u_ila_0/probe2 [get_nets [list {decoder/dac_data_buffer[1]_9[0]} {decoder/dac_data_buffer[1]_9[1]} {decoder/dac_data_buffer[1]_9[2]} {decoder/dac_data_buffer[1]_9[3]} {decoder/dac_data_buffer[1]_9[4]} {decoder/dac_data_buffer[1]_9[5]} {decoder/dac_data_buffer[1]_9[6]} {decoder/dac_data_buffer[1]_9[7]} {decoder/dac_data_buffer[1]_9[8]} {decoder/dac_data_buffer[1]_9[9]} {decoder/dac_data_buffer[1]_9[10]} {decoder/dac_data_buffer[1]_9[11]} {decoder/dac_data_buffer[1]_9[12]} {decoder/dac_data_buffer[1]_9[13]} {decoder/dac_data_buffer[1]_9[14]} {decoder/dac_data_buffer[1]_9[15]}]]
+connect_debug_port u_ila_0/probe2 [get_nets [list {mdio_wrapper_inst/mdio_reg_straps[0]} {mdio_wrapper_inst/mdio_reg_straps[1]} {mdio_wrapper_inst/mdio_reg_straps[2]} {mdio_wrapper_inst/mdio_reg_straps[3]} {mdio_wrapper_inst/mdio_reg_straps[4]} {mdio_wrapper_inst/mdio_reg_straps[5]} {mdio_wrapper_inst/mdio_reg_straps[6]} {mdio_wrapper_inst/mdio_reg_straps[7]} {mdio_wrapper_inst/mdio_reg_straps[8]} {mdio_wrapper_inst/mdio_reg_straps[9]} {mdio_wrapper_inst/mdio_reg_straps[10]} {mdio_wrapper_inst/mdio_reg_straps[11]} {mdio_wrapper_inst/mdio_reg_straps[12]} {mdio_wrapper_inst/mdio_reg_straps[13]} {mdio_wrapper_inst/mdio_reg_straps[14]} {mdio_wrapper_inst/mdio_reg_straps[15]}]]
 create_debug_port u_ila_0 probe
 set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe3]
 set_property port_width 16 [get_debug_ports u_ila_0/probe3]
-connect_debug_port u_ila_0/probe3 [get_nets [list {decoder/dac_data_buffer[2]_10[0]} {decoder/dac_data_buffer[2]_10[1]} {decoder/dac_data_buffer[2]_10[2]} {decoder/dac_data_buffer[2]_10[3]} {decoder/dac_data_buffer[2]_10[4]} {decoder/dac_data_buffer[2]_10[5]} {decoder/dac_data_buffer[2]_10[6]} {decoder/dac_data_buffer[2]_10[7]} {decoder/dac_data_buffer[2]_10[8]} {decoder/dac_data_buffer[2]_10[9]} {decoder/dac_data_buffer[2]_10[10]} {decoder/dac_data_buffer[2]_10[11]} {decoder/dac_data_buffer[2]_10[12]} {decoder/dac_data_buffer[2]_10[13]} {decoder/dac_data_buffer[2]_10[14]} {decoder/dac_data_buffer[2]_10[15]}]]
+connect_debug_port u_ila_0/probe3 [get_nets [list {mdio_wrapper_inst/mdio_reg_phy2[0]} {mdio_wrapper_inst/mdio_reg_phy2[1]} {mdio_wrapper_inst/mdio_reg_phy2[2]} {mdio_wrapper_inst/mdio_reg_phy2[3]} {mdio_wrapper_inst/mdio_reg_phy2[4]} {mdio_wrapper_inst/mdio_reg_phy2[5]} {mdio_wrapper_inst/mdio_reg_phy2[6]} {mdio_wrapper_inst/mdio_reg_phy2[7]} {mdio_wrapper_inst/mdio_reg_phy2[8]} {mdio_wrapper_inst/mdio_reg_phy2[9]} {mdio_wrapper_inst/mdio_reg_phy2[10]} {mdio_wrapper_inst/mdio_reg_phy2[11]} {mdio_wrapper_inst/mdio_reg_phy2[12]} {mdio_wrapper_inst/mdio_reg_phy2[13]} {mdio_wrapper_inst/mdio_reg_phy2[14]} {mdio_wrapper_inst/mdio_reg_phy2[15]}]]
 create_debug_port u_ila_0 probe
 set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe4]
 set_property port_width 16 [get_debug_ports u_ila_0/probe4]
-connect_debug_port u_ila_0/probe4 [get_nets [list {decoder/dac_data_buffer[3]_11[0]} {decoder/dac_data_buffer[3]_11[1]} {decoder/dac_data_buffer[3]_11[2]} {decoder/dac_data_buffer[3]_11[3]} {decoder/dac_data_buffer[3]_11[4]} {decoder/dac_data_buffer[3]_11[5]} {decoder/dac_data_buffer[3]_11[6]} {decoder/dac_data_buffer[3]_11[7]} {decoder/dac_data_buffer[3]_11[8]} {decoder/dac_data_buffer[3]_11[9]} {decoder/dac_data_buffer[3]_11[10]} {decoder/dac_data_buffer[3]_11[11]} {decoder/dac_data_buffer[3]_11[12]} {decoder/dac_data_buffer[3]_11[13]} {decoder/dac_data_buffer[3]_11[14]} {decoder/dac_data_buffer[3]_11[15]}]]
+connect_debug_port u_ila_0/probe4 [get_nets [list {mdio_wrapper_inst/mdio_reg_bctrl[0]} {mdio_wrapper_inst/mdio_reg_bctrl[1]} {mdio_wrapper_inst/mdio_reg_bctrl[2]} {mdio_wrapper_inst/mdio_reg_bctrl[3]} {mdio_wrapper_inst/mdio_reg_bctrl[4]} {mdio_wrapper_inst/mdio_reg_bctrl[5]} {mdio_wrapper_inst/mdio_reg_bctrl[6]} {mdio_wrapper_inst/mdio_reg_bctrl[7]} {mdio_wrapper_inst/mdio_reg_bctrl[8]} {mdio_wrapper_inst/mdio_reg_bctrl[9]} {mdio_wrapper_inst/mdio_reg_bctrl[10]} {mdio_wrapper_inst/mdio_reg_bctrl[11]} {mdio_wrapper_inst/mdio_reg_bctrl[12]} {mdio_wrapper_inst/mdio_reg_bctrl[13]} {mdio_wrapper_inst/mdio_reg_bctrl[14]} {mdio_wrapper_inst/mdio_reg_bctrl[15]}]]
 create_debug_port u_ila_0 probe
 set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe5]
-set_property port_width 32 [get_debug_ports u_ila_0/probe5]
-connect_debug_port u_ila_0/probe5 [get_nets [list {decoder/fc[0]} {decoder/fc[1]} {decoder/fc[2]} {decoder/fc[3]} {decoder/fc[4]} {decoder/fc[5]} {decoder/fc[6]} {decoder/fc[7]} {decoder/fc[8]} {decoder/fc[9]} {decoder/fc[10]} {decoder/fc[11]} {decoder/fc[12]} {decoder/fc[13]} {decoder/fc[14]} {decoder/fc[15]} {decoder/fc[16]} {decoder/fc[17]} {decoder/fc[18]} {decoder/fc[19]} {decoder/fc[20]} {decoder/fc[21]} {decoder/fc[22]} {decoder/fc[23]} {decoder/fc[24]} {decoder/fc[25]} {decoder/fc[26]} {decoder/fc[27]} {decoder/fc[28]} {decoder/fc[29]} {decoder/fc[30]} {decoder/fc[31]}]]
+set_property port_width 16 [get_debug_ports u_ila_0/probe5]
+connect_debug_port u_ila_0/probe5 [get_nets [list {mdio_wrapper_inst/mdio_reg_int[0]} {mdio_wrapper_inst/mdio_reg_int[1]} {mdio_wrapper_inst/mdio_reg_int[2]} {mdio_wrapper_inst/mdio_reg_int[3]} {mdio_wrapper_inst/mdio_reg_int[4]} {mdio_wrapper_inst/mdio_reg_int[5]} {mdio_wrapper_inst/mdio_reg_int[6]} {mdio_wrapper_inst/mdio_reg_int[7]} {mdio_wrapper_inst/mdio_reg_int[8]} {mdio_wrapper_inst/mdio_reg_int[9]} {mdio_wrapper_inst/mdio_reg_int[10]} {mdio_wrapper_inst/mdio_reg_int[11]} {mdio_wrapper_inst/mdio_reg_int[12]} {mdio_wrapper_inst/mdio_reg_int[13]} {mdio_wrapper_inst/mdio_reg_int[14]} {mdio_wrapper_inst/mdio_reg_int[15]}]]
 create_debug_port u_ila_0 probe
 set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe6]
 set_property port_width 16 [get_debug_ports u_ila_0/probe6]
-connect_debug_port u_ila_0/probe6 [get_nets [list {decoder/tdata[0]} {decoder/tdata[1]} {decoder/tdata[2]} {decoder/tdata[3]} {decoder/tdata[4]} {decoder/tdata[5]} {decoder/tdata[6]} {decoder/tdata[7]} {decoder/tdata[8]} {decoder/tdata[9]} {decoder/tdata[10]} {decoder/tdata[11]} {decoder/tdata[12]} {decoder/tdata[13]} {decoder/tdata[14]} {decoder/tdata[15]}]]
+connect_debug_port u_ila_0/probe6 [get_nets [list {mdio_wrapper_inst/mdio_reg_bsts[0]} {mdio_wrapper_inst/mdio_reg_bsts[1]} {mdio_wrapper_inst/mdio_reg_bsts[2]} {mdio_wrapper_inst/mdio_reg_bsts[3]} {mdio_wrapper_inst/mdio_reg_bsts[4]} {mdio_wrapper_inst/mdio_reg_bsts[5]} {mdio_wrapper_inst/mdio_reg_bsts[6]} {mdio_wrapper_inst/mdio_reg_bsts[7]} {mdio_wrapper_inst/mdio_reg_bsts[8]} {mdio_wrapper_inst/mdio_reg_bsts[9]} {mdio_wrapper_inst/mdio_reg_bsts[10]} {mdio_wrapper_inst/mdio_reg_bsts[11]} {mdio_wrapper_inst/mdio_reg_bsts[12]} {mdio_wrapper_inst/mdio_reg_bsts[13]} {mdio_wrapper_inst/mdio_reg_bsts[14]} {mdio_wrapper_inst/mdio_reg_bsts[15]}]]
 create_debug_port u_ila_0 probe
 set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe7]
-set_property port_width 8 [get_debug_ports u_ila_0/probe7]
-connect_debug_port u_ila_0/probe7 [get_nets [list {addr_sw[0]} {addr_sw[1]} {addr_sw[2]} {addr_sw[3]} {addr_sw[4]} {addr_sw[5]} {addr_sw[6]} {addr_sw[7]}]]
+set_property port_width 16 [get_debug_ports u_ila_0/probe7]
+connect_debug_port u_ila_0/probe7 [get_nets [list {mdio_wrapper_inst/mdio_reg_ssts[0]} {mdio_wrapper_inst/mdio_reg_ssts[1]} {mdio_wrapper_inst/mdio_reg_ssts[2]} {mdio_wrapper_inst/mdio_reg_ssts[3]} {mdio_wrapper_inst/mdio_reg_ssts[4]} {mdio_wrapper_inst/mdio_reg_ssts[5]} {mdio_wrapper_inst/mdio_reg_ssts[6]} {mdio_wrapper_inst/mdio_reg_ssts[7]} {mdio_wrapper_inst/mdio_reg_ssts[8]} {mdio_wrapper_inst/mdio_reg_ssts[9]} {mdio_wrapper_inst/mdio_reg_ssts[10]} {mdio_wrapper_inst/mdio_reg_ssts[11]} {mdio_wrapper_inst/mdio_reg_ssts[12]} {mdio_wrapper_inst/mdio_reg_ssts[13]} {mdio_wrapper_inst/mdio_reg_ssts[14]} {mdio_wrapper_inst/mdio_reg_ssts[15]}]]
 create_debug_port u_ila_0 probe
 set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe8]
-set_property port_width 1 [get_debug_ports u_ila_0/probe8]
-connect_debug_port u_ila_0/probe8 [get_nets [list decoder/pos]]
+set_property port_width 16 [get_debug_ports u_ila_0/probe8]
+connect_debug_port u_ila_0/probe8 [get_nets [list {mdio_wrapper_inst/mdio_reg_crlskew[0]} {mdio_wrapper_inst/mdio_reg_crlskew[1]} {mdio_wrapper_inst/mdio_reg_crlskew[2]} {mdio_wrapper_inst/mdio_reg_crlskew[3]} {mdio_wrapper_inst/mdio_reg_crlskew[4]} {mdio_wrapper_inst/mdio_reg_crlskew[5]} {mdio_wrapper_inst/mdio_reg_crlskew[6]} {mdio_wrapper_inst/mdio_reg_crlskew[7]} {mdio_wrapper_inst/mdio_reg_crlskew[8]} {mdio_wrapper_inst/mdio_reg_crlskew[9]} {mdio_wrapper_inst/mdio_reg_crlskew[10]} {mdio_wrapper_inst/mdio_reg_crlskew[11]} {mdio_wrapper_inst/mdio_reg_crlskew[12]} {mdio_wrapper_inst/mdio_reg_crlskew[13]} {mdio_wrapper_inst/mdio_reg_crlskew[14]} {mdio_wrapper_inst/mdio_reg_crlskew[15]}]]
 create_debug_port u_ila_0 probe
 set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe9]
-set_property port_width 1 [get_debug_ports u_ila_0/probe9]
-connect_debug_port u_ila_0/probe9 [get_nets [list decoder/tlast]]
+set_property port_width 5 [get_debug_ports u_ila_0/probe9]
+connect_debug_port u_ila_0/probe9 [get_nets [list {mdio_wrapper_inst/mdio_state[0]} {mdio_wrapper_inst/mdio_state[1]} {mdio_wrapper_inst/mdio_state[2]} {mdio_wrapper_inst/mdio_state[3]} {mdio_wrapper_inst/mdio_state[4]}]]
 create_debug_port u_ila_0 probe
 set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe10]
-set_property port_width 1 [get_debug_ports u_ila_0/probe10]
-connect_debug_port u_ila_0/probe10 [get_nets [list decoder/tvalid]]
+set_property port_width 16 [get_debug_ports u_ila_0/probe10]
+connect_debug_port u_ila_0/probe10 [get_nets [list {mdio_wrapper_inst/mdio_reg_rxer[0]} {mdio_wrapper_inst/mdio_reg_rxer[1]} {mdio_wrapper_inst/mdio_reg_rxer[2]} {mdio_wrapper_inst/mdio_reg_rxer[3]} {mdio_wrapper_inst/mdio_reg_rxer[4]} {mdio_wrapper_inst/mdio_reg_rxer[5]} {mdio_wrapper_inst/mdio_reg_rxer[6]} {mdio_wrapper_inst/mdio_reg_rxer[7]} {mdio_wrapper_inst/mdio_reg_rxer[8]} {mdio_wrapper_inst/mdio_reg_rxer[9]} {mdio_wrapper_inst/mdio_reg_rxer[10]} {mdio_wrapper_inst/mdio_reg_rxer[11]} {mdio_wrapper_inst/mdio_reg_rxer[12]} {mdio_wrapper_inst/mdio_reg_rxer[13]} {mdio_wrapper_inst/mdio_reg_rxer[14]} {mdio_wrapper_inst/mdio_reg_rxer[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe11]
+set_property port_width 16 [get_debug_ports u_ila_0/probe11]
+connect_debug_port u_ila_0/probe11 [get_nets [list {mdio_wrapper_inst/mdio_reg_cskew[0]} {mdio_wrapper_inst/mdio_reg_cskew[1]} {mdio_wrapper_inst/mdio_reg_cskew[2]} {mdio_wrapper_inst/mdio_reg_cskew[3]} {mdio_wrapper_inst/mdio_reg_cskew[4]} {mdio_wrapper_inst/mdio_reg_cskew[5]} {mdio_wrapper_inst/mdio_reg_cskew[6]} {mdio_wrapper_inst/mdio_reg_cskew[7]} {mdio_wrapper_inst/mdio_reg_cskew[8]} {mdio_wrapper_inst/mdio_reg_cskew[9]} {mdio_wrapper_inst/mdio_reg_cskew[10]} {mdio_wrapper_inst/mdio_reg_cskew[11]} {mdio_wrapper_inst/mdio_reg_cskew[12]} {mdio_wrapper_inst/mdio_reg_cskew[13]} {mdio_wrapper_inst/mdio_reg_cskew[14]} {mdio_wrapper_inst/mdio_reg_cskew[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe12]
+set_property port_width 16 [get_debug_ports u_ila_0/probe12]
+connect_debug_port u_ila_0/probe12 [get_nets [list {mdio_wrapper_inst/mdio_reg_phy[0]} {mdio_wrapper_inst/mdio_reg_phy[1]} {mdio_wrapper_inst/mdio_reg_phy[2]} {mdio_wrapper_inst/mdio_reg_phy[3]} {mdio_wrapper_inst/mdio_reg_phy[4]} {mdio_wrapper_inst/mdio_reg_phy[5]} {mdio_wrapper_inst/mdio_reg_phy[6]} {mdio_wrapper_inst/mdio_reg_phy[7]} {mdio_wrapper_inst/mdio_reg_phy[8]} {mdio_wrapper_inst/mdio_reg_phy[9]} {mdio_wrapper_inst/mdio_reg_phy[10]} {mdio_wrapper_inst/mdio_reg_phy[11]} {mdio_wrapper_inst/mdio_reg_phy[12]} {mdio_wrapper_inst/mdio_reg_phy[13]} {mdio_wrapper_inst/mdio_reg_phy[14]} {mdio_wrapper_inst/mdio_reg_phy[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe13]
+set_property port_width 16 [get_debug_ports u_ila_0/probe13]
+connect_debug_port u_ila_0/probe13 [get_nets [list {mdio_wrapper_inst/mdio_reg_an1[0]} {mdio_wrapper_inst/mdio_reg_an1[1]} {mdio_wrapper_inst/mdio_reg_an1[2]} {mdio_wrapper_inst/mdio_reg_an1[3]} {mdio_wrapper_inst/mdio_reg_an1[4]} {mdio_wrapper_inst/mdio_reg_an1[5]} {mdio_wrapper_inst/mdio_reg_an1[6]} {mdio_wrapper_inst/mdio_reg_an1[7]} {mdio_wrapper_inst/mdio_reg_an1[8]} {mdio_wrapper_inst/mdio_reg_an1[9]} {mdio_wrapper_inst/mdio_reg_an1[10]} {mdio_wrapper_inst/mdio_reg_an1[11]} {mdio_wrapper_inst/mdio_reg_an1[12]} {mdio_wrapper_inst/mdio_reg_an1[13]} {mdio_wrapper_inst/mdio_reg_an1[14]} {mdio_wrapper_inst/mdio_reg_an1[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe14]
+set_property port_width 16 [get_debug_ports u_ila_0/probe14]
+connect_debug_port u_ila_0/probe14 [get_nets [list {mdio_wrapper_inst/mdio_reg_phy1[0]} {mdio_wrapper_inst/mdio_reg_phy1[1]} {mdio_wrapper_inst/mdio_reg_phy1[2]} {mdio_wrapper_inst/mdio_reg_phy1[3]} {mdio_wrapper_inst/mdio_reg_phy1[4]} {mdio_wrapper_inst/mdio_reg_phy1[5]} {mdio_wrapper_inst/mdio_reg_phy1[6]} {mdio_wrapper_inst/mdio_reg_phy1[7]} {mdio_wrapper_inst/mdio_reg_phy1[8]} {mdio_wrapper_inst/mdio_reg_phy1[9]} {mdio_wrapper_inst/mdio_reg_phy1[10]} {mdio_wrapper_inst/mdio_reg_phy1[11]} {mdio_wrapper_inst/mdio_reg_phy1[12]} {mdio_wrapper_inst/mdio_reg_phy1[13]} {mdio_wrapper_inst/mdio_reg_phy1[14]} {mdio_wrapper_inst/mdio_reg_phy1[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe15]
+set_property port_width 16 [get_debug_ports u_ila_0/probe15]
+connect_debug_port u_ila_0/probe15 [get_nets [list {mdio_wrapper_inst/mdio_reg_ex[0]} {mdio_wrapper_inst/mdio_reg_ex[1]} {mdio_wrapper_inst/mdio_reg_ex[2]} {mdio_wrapper_inst/mdio_reg_ex[3]} {mdio_wrapper_inst/mdio_reg_ex[4]} {mdio_wrapper_inst/mdio_reg_ex[5]} {mdio_wrapper_inst/mdio_reg_ex[6]} {mdio_wrapper_inst/mdio_reg_ex[7]} {mdio_wrapper_inst/mdio_reg_ex[8]} {mdio_wrapper_inst/mdio_reg_ex[9]} {mdio_wrapper_inst/mdio_reg_ex[10]} {mdio_wrapper_inst/mdio_reg_ex[11]} {mdio_wrapper_inst/mdio_reg_ex[12]} {mdio_wrapper_inst/mdio_reg_ex[13]} {mdio_wrapper_inst/mdio_reg_ex[14]} {mdio_wrapper_inst/mdio_reg_ex[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe16]
+set_property port_width 16 [get_debug_ports u_ila_0/probe16]
+connect_debug_port u_ila_0/probe16 [get_nets [list {mdio_wrapper_inst/mdio_reg_cctrl[0]} {mdio_wrapper_inst/mdio_reg_cctrl[1]} {mdio_wrapper_inst/mdio_reg_cctrl[2]} {mdio_wrapper_inst/mdio_reg_cctrl[3]} {mdio_wrapper_inst/mdio_reg_cctrl[4]} {mdio_wrapper_inst/mdio_reg_cctrl[5]} {mdio_wrapper_inst/mdio_reg_cctrl[6]} {mdio_wrapper_inst/mdio_reg_cctrl[7]} {mdio_wrapper_inst/mdio_reg_cctrl[8]} {mdio_wrapper_inst/mdio_reg_cctrl[9]} {mdio_wrapper_inst/mdio_reg_cctrl[10]} {mdio_wrapper_inst/mdio_reg_cctrl[11]} {mdio_wrapper_inst/mdio_reg_cctrl[12]} {mdio_wrapper_inst/mdio_reg_cctrl[13]} {mdio_wrapper_inst/mdio_reg_cctrl[14]} {mdio_wrapper_inst/mdio_reg_cctrl[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe17]
+set_property port_width 16 [get_debug_ports u_ila_0/probe17]
+connect_debug_port u_ila_0/probe17 [get_nets [list {mdio_wrapper_inst/mdio_reg_tskew[0]} {mdio_wrapper_inst/mdio_reg_tskew[1]} {mdio_wrapper_inst/mdio_reg_tskew[2]} {mdio_wrapper_inst/mdio_reg_tskew[3]} {mdio_wrapper_inst/mdio_reg_tskew[4]} {mdio_wrapper_inst/mdio_reg_tskew[5]} {mdio_wrapper_inst/mdio_reg_tskew[6]} {mdio_wrapper_inst/mdio_reg_tskew[7]} {mdio_wrapper_inst/mdio_reg_tskew[8]} {mdio_wrapper_inst/mdio_reg_tskew[9]} {mdio_wrapper_inst/mdio_reg_tskew[10]} {mdio_wrapper_inst/mdio_reg_tskew[11]} {mdio_wrapper_inst/mdio_reg_tskew[12]} {mdio_wrapper_inst/mdio_reg_tskew[13]} {mdio_wrapper_inst/mdio_reg_tskew[14]} {mdio_wrapper_inst/mdio_reg_tskew[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe18]
+set_property port_width 16 [get_debug_ports u_ila_0/probe18]
+connect_debug_port u_ila_0/probe18 [get_nets [list {mdio_wrapper_inst/mdio_reg_ctrl[0]} {mdio_wrapper_inst/mdio_reg_ctrl[1]} {mdio_wrapper_inst/mdio_reg_ctrl[2]} {mdio_wrapper_inst/mdio_reg_ctrl[3]} {mdio_wrapper_inst/mdio_reg_ctrl[4]} {mdio_wrapper_inst/mdio_reg_ctrl[5]} {mdio_wrapper_inst/mdio_reg_ctrl[6]} {mdio_wrapper_inst/mdio_reg_ctrl[7]} {mdio_wrapper_inst/mdio_reg_ctrl[8]} {mdio_wrapper_inst/mdio_reg_ctrl[9]} {mdio_wrapper_inst/mdio_reg_ctrl[10]} {mdio_wrapper_inst/mdio_reg_ctrl[11]} {mdio_wrapper_inst/mdio_reg_ctrl[12]} {mdio_wrapper_inst/mdio_reg_ctrl[13]} {mdio_wrapper_inst/mdio_reg_ctrl[14]} {mdio_wrapper_inst/mdio_reg_ctrl[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe19]
+set_property port_width 16 [get_debug_ports u_ila_0/probe19]
+connect_debug_port u_ila_0/probe19 [get_nets [list {mdio_wrapper_inst/mdio_reg_rskew[0]} {mdio_wrapper_inst/mdio_reg_rskew[1]} {mdio_wrapper_inst/mdio_reg_rskew[2]} {mdio_wrapper_inst/mdio_reg_rskew[3]} {mdio_wrapper_inst/mdio_reg_rskew[4]} {mdio_wrapper_inst/mdio_reg_rskew[5]} {mdio_wrapper_inst/mdio_reg_rskew[6]} {mdio_wrapper_inst/mdio_reg_rskew[7]} {mdio_wrapper_inst/mdio_reg_rskew[8]} {mdio_wrapper_inst/mdio_reg_rskew[9]} {mdio_wrapper_inst/mdio_reg_rskew[10]} {mdio_wrapper_inst/mdio_reg_rskew[11]} {mdio_wrapper_inst/mdio_reg_rskew[12]} {mdio_wrapper_inst/mdio_reg_rskew[13]} {mdio_wrapper_inst/mdio_reg_rskew[14]} {mdio_wrapper_inst/mdio_reg_rskew[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe20]
+set_property port_width 16 [get_debug_ports u_ila_0/probe20]
+connect_debug_port u_ila_0/probe20 [get_nets [list {mdio_wrapper_inst/mdio_reg_sts[0]} {mdio_wrapper_inst/mdio_reg_sts[1]} {mdio_wrapper_inst/mdio_reg_sts[2]} {mdio_wrapper_inst/mdio_reg_sts[3]} {mdio_wrapper_inst/mdio_reg_sts[4]} {mdio_wrapper_inst/mdio_reg_sts[5]} {mdio_wrapper_inst/mdio_reg_sts[6]} {mdio_wrapper_inst/mdio_reg_sts[7]} {mdio_wrapper_inst/mdio_reg_sts[8]} {mdio_wrapper_inst/mdio_reg_sts[9]} {mdio_wrapper_inst/mdio_reg_sts[10]} {mdio_wrapper_inst/mdio_reg_sts[11]} {mdio_wrapper_inst/mdio_reg_sts[12]} {mdio_wrapper_inst/mdio_reg_sts[13]} {mdio_wrapper_inst/mdio_reg_sts[14]} {mdio_wrapper_inst/mdio_reg_sts[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe21]
+set_property port_width 16 [get_debug_ports u_ila_0/probe21]
+connect_debug_port u_ila_0/probe21 [get_nets [list {mdio_wrapper_inst/mdio_reg_an3[0]} {mdio_wrapper_inst/mdio_reg_an3[1]} {mdio_wrapper_inst/mdio_reg_an3[2]} {mdio_wrapper_inst/mdio_reg_an3[3]} {mdio_wrapper_inst/mdio_reg_an3[4]} {mdio_wrapper_inst/mdio_reg_an3[5]} {mdio_wrapper_inst/mdio_reg_an3[6]} {mdio_wrapper_inst/mdio_reg_an3[7]} {mdio_wrapper_inst/mdio_reg_an3[8]} {mdio_wrapper_inst/mdio_reg_an3[9]} {mdio_wrapper_inst/mdio_reg_an3[10]} {mdio_wrapper_inst/mdio_reg_an3[11]} {mdio_wrapper_inst/mdio_reg_an3[12]} {mdio_wrapper_inst/mdio_reg_an3[13]} {mdio_wrapper_inst/mdio_reg_an3[14]} {mdio_wrapper_inst/mdio_reg_an3[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe22]
+set_property port_width 16 [get_debug_ports u_ila_0/probe22]
+connect_debug_port u_ila_0/probe22 [get_nets [list {mdio_wrapper_inst/mdio_reg_an2[0]} {mdio_wrapper_inst/mdio_reg_an2[1]} {mdio_wrapper_inst/mdio_reg_an2[2]} {mdio_wrapper_inst/mdio_reg_an2[3]} {mdio_wrapper_inst/mdio_reg_an2[4]} {mdio_wrapper_inst/mdio_reg_an2[5]} {mdio_wrapper_inst/mdio_reg_an2[6]} {mdio_wrapper_inst/mdio_reg_an2[7]} {mdio_wrapper_inst/mdio_reg_an2[8]} {mdio_wrapper_inst/mdio_reg_an2[9]} {mdio_wrapper_inst/mdio_reg_an2[10]} {mdio_wrapper_inst/mdio_reg_an2[11]} {mdio_wrapper_inst/mdio_reg_an2[12]} {mdio_wrapper_inst/mdio_reg_an2[13]} {mdio_wrapper_inst/mdio_reg_an2[14]} {mdio_wrapper_inst/mdio_reg_an2[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe23]
+set_property port_width 16 [get_debug_ports u_ila_0/probe23]
+connect_debug_port u_ila_0/probe23 [get_nets [list {mdio_wrapper_inst/mdio_reg_an5[0]} {mdio_wrapper_inst/mdio_reg_an5[1]} {mdio_wrapper_inst/mdio_reg_an5[2]} {mdio_wrapper_inst/mdio_reg_an5[3]} {mdio_wrapper_inst/mdio_reg_an5[4]} {mdio_wrapper_inst/mdio_reg_an5[5]} {mdio_wrapper_inst/mdio_reg_an5[6]} {mdio_wrapper_inst/mdio_reg_an5[7]} {mdio_wrapper_inst/mdio_reg_an5[8]} {mdio_wrapper_inst/mdio_reg_an5[9]} {mdio_wrapper_inst/mdio_reg_an5[10]} {mdio_wrapper_inst/mdio_reg_an5[11]} {mdio_wrapper_inst/mdio_reg_an5[12]} {mdio_wrapper_inst/mdio_reg_an5[13]} {mdio_wrapper_inst/mdio_reg_an5[14]} {mdio_wrapper_inst/mdio_reg_an5[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe24]
+set_property port_width 16 [get_debug_ports u_ila_0/probe24]
+connect_debug_port u_ila_0/probe24 [get_nets [list {mdio_wrapper_inst/mdio_reg_mdi[0]} {mdio_wrapper_inst/mdio_reg_mdi[1]} {mdio_wrapper_inst/mdio_reg_mdi[2]} {mdio_wrapper_inst/mdio_reg_mdi[3]} {mdio_wrapper_inst/mdio_reg_mdi[4]} {mdio_wrapper_inst/mdio_reg_mdi[5]} {mdio_wrapper_inst/mdio_reg_mdi[6]} {mdio_wrapper_inst/mdio_reg_mdi[7]} {mdio_wrapper_inst/mdio_reg_mdi[8]} {mdio_wrapper_inst/mdio_reg_mdi[9]} {mdio_wrapper_inst/mdio_reg_mdi[10]} {mdio_wrapper_inst/mdio_reg_mdi[11]} {mdio_wrapper_inst/mdio_reg_mdi[12]} {mdio_wrapper_inst/mdio_reg_mdi[13]} {mdio_wrapper_inst/mdio_reg_mdi[14]} {mdio_wrapper_inst/mdio_reg_mdi[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe25]
+set_property port_width 16 [get_debug_ports u_ila_0/probe25]
+connect_debug_port u_ila_0/probe25 [get_nets [list {mdio_wrapper_inst/mdio_reg_an4[0]} {mdio_wrapper_inst/mdio_reg_an4[1]} {mdio_wrapper_inst/mdio_reg_an4[2]} {mdio_wrapper_inst/mdio_reg_an4[3]} {mdio_wrapper_inst/mdio_reg_an4[4]} {mdio_wrapper_inst/mdio_reg_an4[5]} {mdio_wrapper_inst/mdio_reg_an4[6]} {mdio_wrapper_inst/mdio_reg_an4[7]} {mdio_wrapper_inst/mdio_reg_an4[8]} {mdio_wrapper_inst/mdio_reg_an4[9]} {mdio_wrapper_inst/mdio_reg_an4[10]} {mdio_wrapper_inst/mdio_reg_an4[11]} {mdio_wrapper_inst/mdio_reg_an4[12]} {mdio_wrapper_inst/mdio_reg_an4[13]} {mdio_wrapper_inst/mdio_reg_an4[14]} {mdio_wrapper_inst/mdio_reg_an4[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe26]
+set_property port_width 16 [get_debug_ports u_ila_0/probe26]
+connect_debug_port u_ila_0/probe26 [get_nets [list {mdio_wrapper_inst/mdio_reg_pcs[0]} {mdio_wrapper_inst/mdio_reg_pcs[1]} {mdio_wrapper_inst/mdio_reg_pcs[2]} {mdio_wrapper_inst/mdio_reg_pcs[3]} {mdio_wrapper_inst/mdio_reg_pcs[4]} {mdio_wrapper_inst/mdio_reg_pcs[5]} {mdio_wrapper_inst/mdio_reg_pcs[6]} {mdio_wrapper_inst/mdio_reg_pcs[7]} {mdio_wrapper_inst/mdio_reg_pcs[8]} {mdio_wrapper_inst/mdio_reg_pcs[9]} {mdio_wrapper_inst/mdio_reg_pcs[10]} {mdio_wrapper_inst/mdio_reg_pcs[11]} {mdio_wrapper_inst/mdio_reg_pcs[12]} {mdio_wrapper_inst/mdio_reg_pcs[13]} {mdio_wrapper_inst/mdio_reg_pcs[14]} {mdio_wrapper_inst/mdio_reg_pcs[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe27]
+set_property port_width 16 [get_debug_ports u_ila_0/probe27]
+connect_debug_port u_ila_0/probe27 [get_nets [list {decoder/dac_data_buffer[3]_11[0]} {decoder/dac_data_buffer[3]_11[1]} {decoder/dac_data_buffer[3]_11[2]} {decoder/dac_data_buffer[3]_11[3]} {decoder/dac_data_buffer[3]_11[4]} {decoder/dac_data_buffer[3]_11[5]} {decoder/dac_data_buffer[3]_11[6]} {decoder/dac_data_buffer[3]_11[7]} {decoder/dac_data_buffer[3]_11[8]} {decoder/dac_data_buffer[3]_11[9]} {decoder/dac_data_buffer[3]_11[10]} {decoder/dac_data_buffer[3]_11[11]} {decoder/dac_data_buffer[3]_11[12]} {decoder/dac_data_buffer[3]_11[13]} {decoder/dac_data_buffer[3]_11[14]} {decoder/dac_data_buffer[3]_11[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe28]
+set_property port_width 32 [get_debug_ports u_ila_0/probe28]
+connect_debug_port u_ila_0/probe28 [get_nets [list {decoder/fc[0]} {decoder/fc[1]} {decoder/fc[2]} {decoder/fc[3]} {decoder/fc[4]} {decoder/fc[5]} {decoder/fc[6]} {decoder/fc[7]} {decoder/fc[8]} {decoder/fc[9]} {decoder/fc[10]} {decoder/fc[11]} {decoder/fc[12]} {decoder/fc[13]} {decoder/fc[14]} {decoder/fc[15]} {decoder/fc[16]} {decoder/fc[17]} {decoder/fc[18]} {decoder/fc[19]} {decoder/fc[20]} {decoder/fc[21]} {decoder/fc[22]} {decoder/fc[23]} {decoder/fc[24]} {decoder/fc[25]} {decoder/fc[26]} {decoder/fc[27]} {decoder/fc[28]} {decoder/fc[29]} {decoder/fc[30]} {decoder/fc[31]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe29]
+set_property port_width 16 [get_debug_ports u_ila_0/probe29]
+connect_debug_port u_ila_0/probe29 [get_nets [list {decoder/tdata[0]} {decoder/tdata[1]} {decoder/tdata[2]} {decoder/tdata[3]} {decoder/tdata[4]} {decoder/tdata[5]} {decoder/tdata[6]} {decoder/tdata[7]} {decoder/tdata[8]} {decoder/tdata[9]} {decoder/tdata[10]} {decoder/tdata[11]} {decoder/tdata[12]} {decoder/tdata[13]} {decoder/tdata[14]} {decoder/tdata[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe30]
+set_property port_width 32 [get_debug_ports u_ila_0/probe30]
+connect_debug_port u_ila_0/probe30 [get_nets [list {decoder/addr[0]} {decoder/addr[1]} {decoder/addr[2]} {decoder/addr[3]} {decoder/addr[4]} {decoder/addr[5]} {decoder/addr[6]} {decoder/addr[7]} {decoder/addr[8]} {decoder/addr[9]} {decoder/addr[10]} {decoder/addr[11]} {decoder/addr[12]} {decoder/addr[13]} {decoder/addr[14]} {decoder/addr[15]} {decoder/addr[16]} {decoder/addr[17]} {decoder/addr[18]} {decoder/addr[19]} {decoder/addr[20]} {decoder/addr[21]} {decoder/addr[22]} {decoder/addr[23]} {decoder/addr[24]} {decoder/addr[25]} {decoder/addr[26]} {decoder/addr[27]} {decoder/addr[28]} {decoder/addr[29]} {decoder/addr[30]} {decoder/addr[31]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe31]
+set_property port_width 16 [get_debug_ports u_ila_0/probe31]
+connect_debug_port u_ila_0/probe31 [get_nets [list {decoder/dac_data_buffer[2]_10[0]} {decoder/dac_data_buffer[2]_10[1]} {decoder/dac_data_buffer[2]_10[2]} {decoder/dac_data_buffer[2]_10[3]} {decoder/dac_data_buffer[2]_10[4]} {decoder/dac_data_buffer[2]_10[5]} {decoder/dac_data_buffer[2]_10[6]} {decoder/dac_data_buffer[2]_10[7]} {decoder/dac_data_buffer[2]_10[8]} {decoder/dac_data_buffer[2]_10[9]} {decoder/dac_data_buffer[2]_10[10]} {decoder/dac_data_buffer[2]_10[11]} {decoder/dac_data_buffer[2]_10[12]} {decoder/dac_data_buffer[2]_10[13]} {decoder/dac_data_buffer[2]_10[14]} {decoder/dac_data_buffer[2]_10[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe32]
+set_property port_width 16 [get_debug_ports u_ila_0/probe32]
+connect_debug_port u_ila_0/probe32 [get_nets [list {decoder/dac_data_buffer[0]_8[0]} {decoder/dac_data_buffer[0]_8[1]} {decoder/dac_data_buffer[0]_8[2]} {decoder/dac_data_buffer[0]_8[3]} {decoder/dac_data_buffer[0]_8[4]} {decoder/dac_data_buffer[0]_8[5]} {decoder/dac_data_buffer[0]_8[6]} {decoder/dac_data_buffer[0]_8[7]} {decoder/dac_data_buffer[0]_8[8]} {decoder/dac_data_buffer[0]_8[9]} {decoder/dac_data_buffer[0]_8[10]} {decoder/dac_data_buffer[0]_8[11]} {decoder/dac_data_buffer[0]_8[12]} {decoder/dac_data_buffer[0]_8[13]} {decoder/dac_data_buffer[0]_8[14]} {decoder/dac_data_buffer[0]_8[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe33]
+set_property port_width 16 [get_debug_ports u_ila_0/probe33]
+connect_debug_port u_ila_0/probe33 [get_nets [list {decoder/dac_data_buffer[1]_9[0]} {decoder/dac_data_buffer[1]_9[1]} {decoder/dac_data_buffer[1]_9[2]} {decoder/dac_data_buffer[1]_9[3]} {decoder/dac_data_buffer[1]_9[4]} {decoder/dac_data_buffer[1]_9[5]} {decoder/dac_data_buffer[1]_9[6]} {decoder/dac_data_buffer[1]_9[7]} {decoder/dac_data_buffer[1]_9[8]} {decoder/dac_data_buffer[1]_9[9]} {decoder/dac_data_buffer[1]_9[10]} {decoder/dac_data_buffer[1]_9[11]} {decoder/dac_data_buffer[1]_9[12]} {decoder/dac_data_buffer[1]_9[13]} {decoder/dac_data_buffer[1]_9[14]} {decoder/dac_data_buffer[1]_9[15]}]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe34]
+set_property port_width 1 [get_debug_ports u_ila_0/probe34]
+connect_debug_port u_ila_0/probe34 [get_nets [list Eth_init]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe35]
+set_property port_width 1 [get_debug_ports u_ila_0/probe35]
+connect_debug_port u_ila_0/probe35 [get_nets [list decoder/pos]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe36]
+set_property port_width 1 [get_debug_ports u_ila_0/probe36]
+connect_debug_port u_ila_0/probe36 [get_nets [list decoder/tlast]]
+create_debug_port u_ila_0 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_0/probe37]
+set_property port_width 1 [get_debug_ports u_ila_0/probe37]
+connect_debug_port u_ila_0/probe37 [get_nets [list decoder/tvalid]]
 create_debug_core u_ila_1 ila
 set_property ALL_PROBE_SAME_MU true [get_debug_cores u_ila_1]
 set_property ALL_PROBE_SAME_MU_CNT 1 [get_debug_cores u_ila_1]
 set_property C_ADV_TRIGGER false [get_debug_cores u_ila_1]
-set_property C_DATA_DEPTH 4096 [get_debug_cores u_ila_1]
+set_property C_DATA_DEPTH 2048 [get_debug_cores u_ila_1]
 set_property C_EN_STRG_QUAL false [get_debug_cores u_ila_1]
 set_property C_INPUT_PIPE_STAGES 0 [get_debug_cores u_ila_1]
 set_property C_TRIGIN_EN false [get_debug_cores u_ila_1]
 set_property C_TRIGOUT_EN false [get_debug_cores u_ila_1]
 set_property port_width 1 [get_debug_ports u_ila_1/clk]
-connect_debug_port u_ila_1/clk [get_nets [list clk25]]
+connect_debug_port u_ila_1/clk [get_nets [list rgmii_to_gmii_rx_inst/clk]]
 set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe0]
-set_property port_width 24 [get_debug_ports u_ila_1/probe0]
-connect_debug_port u_ila_1/probe0 [get_nets [list {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[0]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[1]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[2]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[3]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[4]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[5]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[6]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[7]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[8]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[9]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[10]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[11]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[12]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[13]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[14]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[15]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[16]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[17]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[18]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[19]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[20]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[21]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[22]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[23]}]]
+set_property port_width 2 [get_debug_ports u_ila_1/probe0]
+connect_debug_port u_ila_1/probe0 [get_nets [list {clock_speed[0]} {clock_speed[1]}]]
 create_debug_port u_ila_1 probe
 set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe1]
-set_property port_width 3 [get_debug_ports u_ila_1/probe1]
-connect_debug_port u_ila_1/probe1 [get_nets [list {dac_loop[0].dac_inist/dac_state[0]} {dac_loop[0].dac_inist/dac_state[1]} {dac_loop[0].dac_inist/dac_state[2]}]]
+set_property port_width 1 [get_debug_ports u_ila_1/probe1]
+connect_debug_port u_ila_1/probe1 [get_nets [list duplex_status]]
 create_debug_port u_ila_1 probe
 set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe2]
-set_property port_width 24 [get_debug_ports u_ila_1/probe2]
-connect_debug_port u_ila_1/probe2 [get_nets [list {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[0]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[1]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[2]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[3]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[4]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[5]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[6]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[7]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[8]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[9]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[10]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[11]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[12]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[13]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[14]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[15]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[16]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[17]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[18]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[19]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[20]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[21]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[22]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[23]}]]
+set_property port_width 1 [get_debug_ports u_ila_1/probe2]
+connect_debug_port u_ila_1/probe2 [get_nets [list link_status]]
 create_debug_port u_ila_1 probe
 set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe3]
-set_property port_width 32 [get_debug_ports u_ila_1/probe3]
-connect_debug_port u_ila_1/probe3 [get_nets [list {dac_loop[2].dac_inist/cnt[0]} {dac_loop[2].dac_inist/cnt[1]} {dac_loop[2].dac_inist/cnt[2]} {dac_loop[2].dac_inist/cnt[3]} {dac_loop[2].dac_inist/cnt[4]} {dac_loop[2].dac_inist/cnt[5]} {dac_loop[2].dac_inist/cnt[6]} {dac_loop[2].dac_inist/cnt[7]} {dac_loop[2].dac_inist/cnt[8]} {dac_loop[2].dac_inist/cnt[9]} {dac_loop[2].dac_inist/cnt[10]} {dac_loop[2].dac_inist/cnt[11]} {dac_loop[2].dac_inist/cnt[12]} {dac_loop[2].dac_inist/cnt[13]} {dac_loop[2].dac_inist/cnt[14]} {dac_loop[2].dac_inist/cnt[15]} {dac_loop[2].dac_inist/cnt[16]} {dac_loop[2].dac_inist/cnt[17]} {dac_loop[2].dac_inist/cnt[18]} {dac_loop[2].dac_inist/cnt[19]} {dac_loop[2].dac_inist/cnt[20]} {dac_loop[2].dac_inist/cnt[21]} {dac_loop[2].dac_inist/cnt[22]} {dac_loop[2].dac_inist/cnt[23]} {dac_loop[2].dac_inist/cnt[24]} {dac_loop[2].dac_inist/cnt[25]} {dac_loop[2].dac_inist/cnt[26]} {dac_loop[2].dac_inist/cnt[27]} {dac_loop[2].dac_inist/cnt[28]} {dac_loop[2].dac_inist/cnt[29]} {dac_loop[2].dac_inist/cnt[30]} {dac_loop[2].dac_inist/cnt[31]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe4]
-set_property port_width 5 [get_debug_ports u_ila_1/probe4]
-connect_debug_port u_ila_1/probe4 [get_nets [list {dac_loop[0].dac_inist/dac_ad5760_inst/sig_bit_count[0]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_bit_count[1]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_bit_count[2]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_bit_count[3]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_bit_count[4]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe5]
-set_property port_width 24 [get_debug_ports u_ila_1/probe5]
-connect_debug_port u_ila_1/probe5 [get_nets [list {dac_loop[0].dac_inist/data[0]} {dac_loop[0].dac_inist/data[1]} {dac_loop[0].dac_inist/data[2]} {dac_loop[0].dac_inist/data[3]} {dac_loop[0].dac_inist/data[4]} {dac_loop[0].dac_inist/data[5]} {dac_loop[0].dac_inist/data[6]} {dac_loop[0].dac_inist/data[7]} {dac_loop[0].dac_inist/data[8]} {dac_loop[0].dac_inist/data[9]} {dac_loop[0].dac_inist/data[10]} {dac_loop[0].dac_inist/data[11]} {dac_loop[0].dac_inist/data[12]} {dac_loop[0].dac_inist/data[13]} {dac_loop[0].dac_inist/data[14]} {dac_loop[0].dac_inist/data[15]} {dac_loop[0].dac_inist/data[16]} {dac_loop[0].dac_inist/data[17]} {dac_loop[0].dac_inist/data[18]} {dac_loop[0].dac_inist/data[19]} {dac_loop[0].dac_inist/data[20]} {dac_loop[0].dac_inist/data[21]} {dac_loop[0].dac_inist/data[22]} {dac_loop[0].dac_inist/data[23]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe6]
-set_property port_width 24 [get_debug_ports u_ila_1/probe6]
-connect_debug_port u_ila_1/probe6 [get_nets [list {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[0]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[1]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[2]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[3]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[4]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[5]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[6]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[7]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[8]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[9]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[10]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[11]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[12]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[13]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[14]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[15]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[16]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[17]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[18]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[19]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[20]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[21]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[22]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[23]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe7]
-set_property port_width 24 [get_debug_ports u_ila_1/probe7]
-connect_debug_port u_ila_1/probe7 [get_nets [list {dac_loop[1].dac_inist/data[0]} {dac_loop[1].dac_inist/data[1]} {dac_loop[1].dac_inist/data[2]} {dac_loop[1].dac_inist/data[3]} {dac_loop[1].dac_inist/data[4]} {dac_loop[1].dac_inist/data[5]} {dac_loop[1].dac_inist/data[6]} {dac_loop[1].dac_inist/data[7]} {dac_loop[1].dac_inist/data[8]} {dac_loop[1].dac_inist/data[9]} {dac_loop[1].dac_inist/data[10]} {dac_loop[1].dac_inist/data[11]} {dac_loop[1].dac_inist/data[12]} {dac_loop[1].dac_inist/data[13]} {dac_loop[1].dac_inist/data[14]} {dac_loop[1].dac_inist/data[15]} {dac_loop[1].dac_inist/data[16]} {dac_loop[1].dac_inist/data[17]} {dac_loop[1].dac_inist/data[18]} {dac_loop[1].dac_inist/data[19]} {dac_loop[1].dac_inist/data[20]} {dac_loop[1].dac_inist/data[21]} {dac_loop[1].dac_inist/data[22]} {dac_loop[1].dac_inist/data[23]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe8]
-set_property port_width 32 [get_debug_ports u_ila_1/probe8]
-connect_debug_port u_ila_1/probe8 [get_nets [list {dac_loop[0].dac_inist/cnt[0]} {dac_loop[0].dac_inist/cnt[1]} {dac_loop[0].dac_inist/cnt[2]} {dac_loop[0].dac_inist/cnt[3]} {dac_loop[0].dac_inist/cnt[4]} {dac_loop[0].dac_inist/cnt[5]} {dac_loop[0].dac_inist/cnt[6]} {dac_loop[0].dac_inist/cnt[7]} {dac_loop[0].dac_inist/cnt[8]} {dac_loop[0].dac_inist/cnt[9]} {dac_loop[0].dac_inist/cnt[10]} {dac_loop[0].dac_inist/cnt[11]} {dac_loop[0].dac_inist/cnt[12]} {dac_loop[0].dac_inist/cnt[13]} {dac_loop[0].dac_inist/cnt[14]} {dac_loop[0].dac_inist/cnt[15]} {dac_loop[0].dac_inist/cnt[16]} {dac_loop[0].dac_inist/cnt[17]} {dac_loop[0].dac_inist/cnt[18]} {dac_loop[0].dac_inist/cnt[19]} {dac_loop[0].dac_inist/cnt[20]} {dac_loop[0].dac_inist/cnt[21]} {dac_loop[0].dac_inist/cnt[22]} {dac_loop[0].dac_inist/cnt[23]} {dac_loop[0].dac_inist/cnt[24]} {dac_loop[0].dac_inist/cnt[25]} {dac_loop[0].dac_inist/cnt[26]} {dac_loop[0].dac_inist/cnt[27]} {dac_loop[0].dac_inist/cnt[28]} {dac_loop[0].dac_inist/cnt[29]} {dac_loop[0].dac_inist/cnt[30]} {dac_loop[0].dac_inist/cnt[31]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe9]
-set_property port_width 32 [get_debug_ports u_ila_1/probe9]
-connect_debug_port u_ila_1/probe9 [get_nets [list {dac_loop[1].dac_inist/cnt[0]} {dac_loop[1].dac_inist/cnt[1]} {dac_loop[1].dac_inist/cnt[2]} {dac_loop[1].dac_inist/cnt[3]} {dac_loop[1].dac_inist/cnt[4]} {dac_loop[1].dac_inist/cnt[5]} {dac_loop[1].dac_inist/cnt[6]} {dac_loop[1].dac_inist/cnt[7]} {dac_loop[1].dac_inist/cnt[8]} {dac_loop[1].dac_inist/cnt[9]} {dac_loop[1].dac_inist/cnt[10]} {dac_loop[1].dac_inist/cnt[11]} {dac_loop[1].dac_inist/cnt[12]} {dac_loop[1].dac_inist/cnt[13]} {dac_loop[1].dac_inist/cnt[14]} {dac_loop[1].dac_inist/cnt[15]} {dac_loop[1].dac_inist/cnt[16]} {dac_loop[1].dac_inist/cnt[17]} {dac_loop[1].dac_inist/cnt[18]} {dac_loop[1].dac_inist/cnt[19]} {dac_loop[1].dac_inist/cnt[20]} {dac_loop[1].dac_inist/cnt[21]} {dac_loop[1].dac_inist/cnt[22]} {dac_loop[1].dac_inist/cnt[23]} {dac_loop[1].dac_inist/cnt[24]} {dac_loop[1].dac_inist/cnt[25]} {dac_loop[1].dac_inist/cnt[26]} {dac_loop[1].dac_inist/cnt[27]} {dac_loop[1].dac_inist/cnt[28]} {dac_loop[1].dac_inist/cnt[29]} {dac_loop[1].dac_inist/cnt[30]} {dac_loop[1].dac_inist/cnt[31]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe10]
-set_property port_width 3 [get_debug_ports u_ila_1/probe10]
-connect_debug_port u_ila_1/probe10 [get_nets [list {dac_loop[1].dac_inist/dac_ad5760_inst/dac_state[0]} {dac_loop[1].dac_inist/dac_ad5760_inst/dac_state[1]} {dac_loop[1].dac_inist/dac_ad5760_inst/dac_state[2]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe11]
-set_property port_width 5 [get_debug_ports u_ila_1/probe11]
-connect_debug_port u_ila_1/probe11 [get_nets [list {dac_loop[2].dac_inist/dac_ad5760_inst/sig_bit_count[0]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_bit_count[1]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_bit_count[2]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_bit_count[3]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_bit_count[4]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe12]
-set_property port_width 3 [get_debug_ports u_ila_1/probe12]
-connect_debug_port u_ila_1/probe12 [get_nets [list {dac_loop[0].dac_inist/dac_ad5760_inst/dac_state[0]} {dac_loop[0].dac_inist/dac_ad5760_inst/dac_state[1]} {dac_loop[0].dac_inist/dac_ad5760_inst/dac_state[2]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe13]
-set_property port_width 3 [get_debug_ports u_ila_1/probe13]
-connect_debug_port u_ila_1/probe13 [get_nets [list {dac_loop[1].dac_inist/dac_state[0]} {dac_loop[1].dac_inist/dac_state[1]} {dac_loop[1].dac_inist/dac_state[2]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe14]
-set_property port_width 3 [get_debug_ports u_ila_1/probe14]
-connect_debug_port u_ila_1/probe14 [get_nets [list {dac_loop[2].dac_inist/dac_ad5760_inst/dac_state[0]} {dac_loop[2].dac_inist/dac_ad5760_inst/dac_state[1]} {dac_loop[2].dac_inist/dac_ad5760_inst/dac_state[2]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe15]
-set_property port_width 5 [get_debug_ports u_ila_1/probe15]
-connect_debug_port u_ila_1/probe15 [get_nets [list {dac_loop[1].dac_inist/dac_ad5760_inst/sig_bit_count[0]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_bit_count[1]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_bit_count[2]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_bit_count[3]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_bit_count[4]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe16]
-set_property port_width 24 [get_debug_ports u_ila_1/probe16]
-connect_debug_port u_ila_1/probe16 [get_nets [list {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[0]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[1]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[2]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[3]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[4]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[5]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[6]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[7]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[8]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[9]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[10]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[11]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[12]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[13]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[14]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[15]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[16]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[17]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[18]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[19]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[20]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[21]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[22]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[23]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe17]
-set_property port_width 24 [get_debug_ports u_ila_1/probe17]
-connect_debug_port u_ila_1/probe17 [get_nets [list {dac_loop[3].dac_inist/data[0]} {dac_loop[3].dac_inist/data[1]} {dac_loop[3].dac_inist/data[2]} {dac_loop[3].dac_inist/data[3]} {dac_loop[3].dac_inist/data[4]} {dac_loop[3].dac_inist/data[5]} {dac_loop[3].dac_inist/data[6]} {dac_loop[3].dac_inist/data[7]} {dac_loop[3].dac_inist/data[8]} {dac_loop[3].dac_inist/data[9]} {dac_loop[3].dac_inist/data[10]} {dac_loop[3].dac_inist/data[11]} {dac_loop[3].dac_inist/data[12]} {dac_loop[3].dac_inist/data[13]} {dac_loop[3].dac_inist/data[14]} {dac_loop[3].dac_inist/data[15]} {dac_loop[3].dac_inist/data[16]} {dac_loop[3].dac_inist/data[17]} {dac_loop[3].dac_inist/data[18]} {dac_loop[3].dac_inist/data[19]} {dac_loop[3].dac_inist/data[20]} {dac_loop[3].dac_inist/data[21]} {dac_loop[3].dac_inist/data[22]} {dac_loop[3].dac_inist/data[23]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe18]
-set_property port_width 3 [get_debug_ports u_ila_1/probe18]
-connect_debug_port u_ila_1/probe18 [get_nets [list {dac_loop[3].dac_inist/dac_state[0]} {dac_loop[3].dac_inist/dac_state[1]} {dac_loop[3].dac_inist/dac_state[2]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe19]
-set_property port_width 32 [get_debug_ports u_ila_1/probe19]
-connect_debug_port u_ila_1/probe19 [get_nets [list {dac_loop[3].dac_inist/cnt[0]} {dac_loop[3].dac_inist/cnt[1]} {dac_loop[3].dac_inist/cnt[2]} {dac_loop[3].dac_inist/cnt[3]} {dac_loop[3].dac_inist/cnt[4]} {dac_loop[3].dac_inist/cnt[5]} {dac_loop[3].dac_inist/cnt[6]} {dac_loop[3].dac_inist/cnt[7]} {dac_loop[3].dac_inist/cnt[8]} {dac_loop[3].dac_inist/cnt[9]} {dac_loop[3].dac_inist/cnt[10]} {dac_loop[3].dac_inist/cnt[11]} {dac_loop[3].dac_inist/cnt[12]} {dac_loop[3].dac_inist/cnt[13]} {dac_loop[3].dac_inist/cnt[14]} {dac_loop[3].dac_inist/cnt[15]} {dac_loop[3].dac_inist/cnt[16]} {dac_loop[3].dac_inist/cnt[17]} {dac_loop[3].dac_inist/cnt[18]} {dac_loop[3].dac_inist/cnt[19]} {dac_loop[3].dac_inist/cnt[20]} {dac_loop[3].dac_inist/cnt[21]} {dac_loop[3].dac_inist/cnt[22]} {dac_loop[3].dac_inist/cnt[23]} {dac_loop[3].dac_inist/cnt[24]} {dac_loop[3].dac_inist/cnt[25]} {dac_loop[3].dac_inist/cnt[26]} {dac_loop[3].dac_inist/cnt[27]} {dac_loop[3].dac_inist/cnt[28]} {dac_loop[3].dac_inist/cnt[29]} {dac_loop[3].dac_inist/cnt[30]} {dac_loop[3].dac_inist/cnt[31]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe20]
-set_property port_width 3 [get_debug_ports u_ila_1/probe20]
-connect_debug_port u_ila_1/probe20 [get_nets [list {dac_loop[3].dac_inist/dac_ad5760_inst/dac_state[0]} {dac_loop[3].dac_inist/dac_ad5760_inst/dac_state[1]} {dac_loop[3].dac_inist/dac_ad5760_inst/dac_state[2]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe21]
-set_property port_width 5 [get_debug_ports u_ila_1/probe21]
-connect_debug_port u_ila_1/probe21 [get_nets [list {dac_loop[3].dac_inist/dac_ad5760_inst/sig_bit_count[0]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_bit_count[1]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_bit_count[2]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_bit_count[3]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_bit_count[4]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe22]
-set_property port_width 3 [get_debug_ports u_ila_1/probe22]
-connect_debug_port u_ila_1/probe22 [get_nets [list {dac_loop[2].dac_inist/dac_state[0]} {dac_loop[2].dac_inist/dac_state[1]} {dac_loop[2].dac_inist/dac_state[2]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe23]
-set_property port_width 24 [get_debug_ports u_ila_1/probe23]
-connect_debug_port u_ila_1/probe23 [get_nets [list {dac_loop[2].dac_inist/data[0]} {dac_loop[2].dac_inist/data[1]} {dac_loop[2].dac_inist/data[2]} {dac_loop[2].dac_inist/data[3]} {dac_loop[2].dac_inist/data[4]} {dac_loop[2].dac_inist/data[5]} {dac_loop[2].dac_inist/data[6]} {dac_loop[2].dac_inist/data[7]} {dac_loop[2].dac_inist/data[8]} {dac_loop[2].dac_inist/data[9]} {dac_loop[2].dac_inist/data[10]} {dac_loop[2].dac_inist/data[11]} {dac_loop[2].dac_inist/data[12]} {dac_loop[2].dac_inist/data[13]} {dac_loop[2].dac_inist/data[14]} {dac_loop[2].dac_inist/data[15]} {dac_loop[2].dac_inist/data[16]} {dac_loop[2].dac_inist/data[17]} {dac_loop[2].dac_inist/data[18]} {dac_loop[2].dac_inist/data[19]} {dac_loop[2].dac_inist/data[20]} {dac_loop[2].dac_inist/data[21]} {dac_loop[2].dac_inist/data[22]} {dac_loop[2].dac_inist/data[23]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe24]
-set_property port_width 16 [get_debug_ports u_ila_1/probe24]
-connect_debug_port u_ila_1/probe24 [get_nets [list {decoder/dac_data[1]_3[0]} {decoder/dac_data[1]_3[1]} {decoder/dac_data[1]_3[2]} {decoder/dac_data[1]_3[3]} {decoder/dac_data[1]_3[4]} {decoder/dac_data[1]_3[5]} {decoder/dac_data[1]_3[6]} {decoder/dac_data[1]_3[7]} {decoder/dac_data[1]_3[8]} {decoder/dac_data[1]_3[9]} {decoder/dac_data[1]_3[10]} {decoder/dac_data[1]_3[11]} {decoder/dac_data[1]_3[12]} {decoder/dac_data[1]_3[13]} {decoder/dac_data[1]_3[14]} {decoder/dac_data[1]_3[15]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe25]
-set_property port_width 16 [get_debug_ports u_ila_1/probe25]
-connect_debug_port u_ila_1/probe25 [get_nets [list {decoder/dac_data[0]_1[0]} {decoder/dac_data[0]_1[1]} {decoder/dac_data[0]_1[2]} {decoder/dac_data[0]_1[3]} {decoder/dac_data[0]_1[4]} {decoder/dac_data[0]_1[5]} {decoder/dac_data[0]_1[6]} {decoder/dac_data[0]_1[7]} {decoder/dac_data[0]_1[8]} {decoder/dac_data[0]_1[9]} {decoder/dac_data[0]_1[10]} {decoder/dac_data[0]_1[11]} {decoder/dac_data[0]_1[12]} {decoder/dac_data[0]_1[13]} {decoder/dac_data[0]_1[14]} {decoder/dac_data[0]_1[15]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe26]
-set_property port_width 16 [get_debug_ports u_ila_1/probe26]
-connect_debug_port u_ila_1/probe26 [get_nets [list {decoder/dac_data[2]_5[0]} {decoder/dac_data[2]_5[1]} {decoder/dac_data[2]_5[2]} {decoder/dac_data[2]_5[3]} {decoder/dac_data[2]_5[4]} {decoder/dac_data[2]_5[5]} {decoder/dac_data[2]_5[6]} {decoder/dac_data[2]_5[7]} {decoder/dac_data[2]_5[8]} {decoder/dac_data[2]_5[9]} {decoder/dac_data[2]_5[10]} {decoder/dac_data[2]_5[11]} {decoder/dac_data[2]_5[12]} {decoder/dac_data[2]_5[13]} {decoder/dac_data[2]_5[14]} {decoder/dac_data[2]_5[15]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe27]
-set_property port_width 16 [get_debug_ports u_ila_1/probe27]
-connect_debug_port u_ila_1/probe27 [get_nets [list {decoder/dac_data[3]_7[0]} {decoder/dac_data[3]_7[1]} {decoder/dac_data[3]_7[2]} {decoder/dac_data[3]_7[3]} {decoder/dac_data[3]_7[4]} {decoder/dac_data[3]_7[5]} {decoder/dac_data[3]_7[6]} {decoder/dac_data[3]_7[7]} {decoder/dac_data[3]_7[8]} {decoder/dac_data[3]_7[9]} {decoder/dac_data[3]_7[10]} {decoder/dac_data[3]_7[11]} {decoder/dac_data[3]_7[12]} {decoder/dac_data[3]_7[13]} {decoder/dac_data[3]_7[14]} {decoder/dac_data[3]_7[15]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe28]
-set_property port_width 16 [get_debug_ports u_ila_1/probe28]
-connect_debug_port u_ila_1/probe28 [get_nets [list {decoder/dac_data_sync[0]_0[0]} {decoder/dac_data_sync[0]_0[1]} {decoder/dac_data_sync[0]_0[2]} {decoder/dac_data_sync[0]_0[3]} {decoder/dac_data_sync[0]_0[4]} {decoder/dac_data_sync[0]_0[5]} {decoder/dac_data_sync[0]_0[6]} {decoder/dac_data_sync[0]_0[7]} {decoder/dac_data_sync[0]_0[8]} {decoder/dac_data_sync[0]_0[9]} {decoder/dac_data_sync[0]_0[10]} {decoder/dac_data_sync[0]_0[11]} {decoder/dac_data_sync[0]_0[12]} {decoder/dac_data_sync[0]_0[13]} {decoder/dac_data_sync[0]_0[14]} {decoder/dac_data_sync[0]_0[15]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe29]
-set_property port_width 16 [get_debug_ports u_ila_1/probe29]
-connect_debug_port u_ila_1/probe29 [get_nets [list {decoder/dac_data_sync[1]_2[0]} {decoder/dac_data_sync[1]_2[1]} {decoder/dac_data_sync[1]_2[2]} {decoder/dac_data_sync[1]_2[3]} {decoder/dac_data_sync[1]_2[4]} {decoder/dac_data_sync[1]_2[5]} {decoder/dac_data_sync[1]_2[6]} {decoder/dac_data_sync[1]_2[7]} {decoder/dac_data_sync[1]_2[8]} {decoder/dac_data_sync[1]_2[9]} {decoder/dac_data_sync[1]_2[10]} {decoder/dac_data_sync[1]_2[11]} {decoder/dac_data_sync[1]_2[12]} {decoder/dac_data_sync[1]_2[13]} {decoder/dac_data_sync[1]_2[14]} {decoder/dac_data_sync[1]_2[15]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe30]
-set_property port_width 16 [get_debug_ports u_ila_1/probe30]
-connect_debug_port u_ila_1/probe30 [get_nets [list {decoder/dac_data_sync[2]_4[0]} {decoder/dac_data_sync[2]_4[1]} {decoder/dac_data_sync[2]_4[2]} {decoder/dac_data_sync[2]_4[3]} {decoder/dac_data_sync[2]_4[4]} {decoder/dac_data_sync[2]_4[5]} {decoder/dac_data_sync[2]_4[6]} {decoder/dac_data_sync[2]_4[7]} {decoder/dac_data_sync[2]_4[8]} {decoder/dac_data_sync[2]_4[9]} {decoder/dac_data_sync[2]_4[10]} {decoder/dac_data_sync[2]_4[11]} {decoder/dac_data_sync[2]_4[12]} {decoder/dac_data_sync[2]_4[13]} {decoder/dac_data_sync[2]_4[14]} {decoder/dac_data_sync[2]_4[15]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe31]
-set_property port_width 16 [get_debug_ports u_ila_1/probe31]
-connect_debug_port u_ila_1/probe31 [get_nets [list {decoder/dac_data_sync[3]_6[0]} {decoder/dac_data_sync[3]_6[1]} {decoder/dac_data_sync[3]_6[2]} {decoder/dac_data_sync[3]_6[3]} {decoder/dac_data_sync[3]_6[4]} {decoder/dac_data_sync[3]_6[5]} {decoder/dac_data_sync[3]_6[6]} {decoder/dac_data_sync[3]_6[7]} {decoder/dac_data_sync[3]_6[8]} {decoder/dac_data_sync[3]_6[9]} {decoder/dac_data_sync[3]_6[10]} {decoder/dac_data_sync[3]_6[11]} {decoder/dac_data_sync[3]_6[12]} {decoder/dac_data_sync[3]_6[13]} {decoder/dac_data_sync[3]_6[14]} {decoder/dac_data_sync[3]_6[15]}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe32]
-set_property port_width 1 [get_debug_ports u_ila_1/probe32]
-connect_debug_port u_ila_1/probe32 [get_nets [list {dac_loop[3].dac_inist/busy}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe33]
-set_property port_width 1 [get_debug_ports u_ila_1/probe33]
-connect_debug_port u_ila_1/probe33 [get_nets [list {dac_loop[2].dac_inist/busy}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe34]
-set_property port_width 1 [get_debug_ports u_ila_1/probe34]
-connect_debug_port u_ila_1/probe34 [get_nets [list {dac_loop[0].dac_inist/busy}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe35]
-set_property port_width 1 [get_debug_ports u_ila_1/probe35]
-connect_debug_port u_ila_1/probe35 [get_nets [list {dac_loop[1].dac_inist/busy}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe36]
-set_property port_width 1 [get_debug_ports u_ila_1/probe36]
-connect_debug_port u_ila_1/probe36 [get_nets [list {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_mosi}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe37]
-set_property port_width 1 [get_debug_ports u_ila_1/probe37]
-connect_debug_port u_ila_1/probe37 [get_nets [list {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_mosi}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe38]
-set_property port_width 1 [get_debug_ports u_ila_1/probe38]
-connect_debug_port u_ila_1/probe38 [get_nets [list {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_mosi}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe39]
-set_property port_width 1 [get_debug_ports u_ila_1/probe39]
-connect_debug_port u_ila_1/probe39 [get_nets [list {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_mosi}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe40]
-set_property port_width 1 [get_debug_ports u_ila_1/probe40]
-connect_debug_port u_ila_1/probe40 [get_nets [list {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_sclk}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe41]
-set_property port_width 1 [get_debug_ports u_ila_1/probe41]
-connect_debug_port u_ila_1/probe41 [get_nets [list {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_sclk}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe42]
-set_property port_width 1 [get_debug_ports u_ila_1/probe42]
-connect_debug_port u_ila_1/probe42 [get_nets [list {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_sclk}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe43]
-set_property port_width 1 [get_debug_ports u_ila_1/probe43]
-connect_debug_port u_ila_1/probe43 [get_nets [list {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_sclk}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe44]
-set_property port_width 1 [get_debug_ports u_ila_1/probe44]
-connect_debug_port u_ila_1/probe44 [get_nets [list {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_syncn}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe45]
-set_property port_width 1 [get_debug_ports u_ila_1/probe45]
-connect_debug_port u_ila_1/probe45 [get_nets [list {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_syncn}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe46]
-set_property port_width 1 [get_debug_ports u_ila_1/probe46]
-connect_debug_port u_ila_1/probe46 [get_nets [list {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_syncn}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe47]
-set_property port_width 1 [get_debug_ports u_ila_1/probe47]
-connect_debug_port u_ila_1/probe47 [get_nets [list {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_syncn}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe48]
-set_property port_width 1 [get_debug_ports u_ila_1/probe48]
-connect_debug_port u_ila_1/probe48 [get_nets [list {dac_loop[0].dac_inist/dac_ad5760_inst/sig_has_trig}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe49]
-set_property port_width 1 [get_debug_ports u_ila_1/probe49]
-connect_debug_port u_ila_1/probe49 [get_nets [list {dac_loop[1].dac_inist/dac_ad5760_inst/sig_has_trig}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe50]
-set_property port_width 1 [get_debug_ports u_ila_1/probe50]
-connect_debug_port u_ila_1/probe50 [get_nets [list {dac_loop[3].dac_inist/dac_ad5760_inst/sig_has_trig}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe51]
-set_property port_width 1 [get_debug_ports u_ila_1/probe51]
-connect_debug_port u_ila_1/probe51 [get_nets [list {dac_loop[2].dac_inist/dac_ad5760_inst/sig_has_trig}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe52]
-set_property port_width 1 [get_debug_ports u_ila_1/probe52]
-connect_debug_port u_ila_1/probe52 [get_nets [list {dac_loop[3].dac_inist/trig}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe53]
-set_property port_width 1 [get_debug_ports u_ila_1/probe53]
-connect_debug_port u_ila_1/probe53 [get_nets [list {dac_loop[1].dac_inist/trig}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe54]
-set_property port_width 1 [get_debug_ports u_ila_1/probe54]
-connect_debug_port u_ila_1/probe54 [get_nets [list {dac_loop[2].dac_inist/trig}]]
-create_debug_port u_ila_1 probe
-set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_1/probe55]
-set_property port_width 1 [get_debug_ports u_ila_1/probe55]
-connect_debug_port u_ila_1/probe55 [get_nets [list {dac_loop[0].dac_inist/trig}]]
+set_property port_width 1 [get_debug_ports u_ila_1/probe3]
+connect_debug_port u_ila_1/probe3 [get_nets [list update]]
+create_debug_core u_ila_2 ila
+set_property ALL_PROBE_SAME_MU true [get_debug_cores u_ila_2]
+set_property ALL_PROBE_SAME_MU_CNT 1 [get_debug_cores u_ila_2]
+set_property C_ADV_TRIGGER false [get_debug_cores u_ila_2]
+set_property C_DATA_DEPTH 2048 [get_debug_cores u_ila_2]
+set_property C_EN_STRG_QUAL false [get_debug_cores u_ila_2]
+set_property C_INPUT_PIPE_STAGES 0 [get_debug_cores u_ila_2]
+set_property C_TRIGIN_EN false [get_debug_cores u_ila_2]
+set_property C_TRIGOUT_EN false [get_debug_cores u_ila_2]
+set_property port_width 1 [get_debug_ports u_ila_2/clk]
+connect_debug_port u_ila_2/clk [get_nets [list clk25]]
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe0]
+set_property port_width 24 [get_debug_ports u_ila_2/probe0]
+connect_debug_port u_ila_2/probe0 [get_nets [list {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[0]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[1]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[2]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[3]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[4]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[5]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[6]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[7]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[8]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[9]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[10]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[11]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[12]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[13]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[14]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[15]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[16]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[17]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[18]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[19]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[20]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[21]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[22]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_data_sr[23]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe1]
+set_property port_width 5 [get_debug_ports u_ila_2/probe1]
+connect_debug_port u_ila_2/probe1 [get_nets [list {dac_loop[2].dac_inist/dac_ad5760_inst/sig_bit_count[0]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_bit_count[1]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_bit_count[2]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_bit_count[3]} {dac_loop[2].dac_inist/dac_ad5760_inst/sig_bit_count[4]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe2]
+set_property port_width 24 [get_debug_ports u_ila_2/probe2]
+connect_debug_port u_ila_2/probe2 [get_nets [list {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[0]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[1]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[2]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[3]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[4]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[5]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[6]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[7]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[8]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[9]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[10]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[11]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[12]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[13]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[14]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[15]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[16]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[17]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[18]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[19]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[20]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[21]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[22]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_data_sr[23]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe3]
+set_property port_width 3 [get_debug_ports u_ila_2/probe3]
+connect_debug_port u_ila_2/probe3 [get_nets [list {dac_loop[0].dac_inist/dac_ad5760_inst/dac_state[0]} {dac_loop[0].dac_inist/dac_ad5760_inst/dac_state[1]} {dac_loop[0].dac_inist/dac_ad5760_inst/dac_state[2]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe4]
+set_property port_width 24 [get_debug_ports u_ila_2/probe4]
+connect_debug_port u_ila_2/probe4 [get_nets [list {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[0]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[1]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[2]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[3]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[4]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[5]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[6]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[7]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[8]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[9]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[10]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[11]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[12]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[13]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[14]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[15]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[16]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[17]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[18]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[19]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[20]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[21]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[22]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_data_sr[23]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe5]
+set_property port_width 24 [get_debug_ports u_ila_2/probe5]
+connect_debug_port u_ila_2/probe5 [get_nets [list {dac_loop[1].dac_inist/data[0]} {dac_loop[1].dac_inist/data[1]} {dac_loop[1].dac_inist/data[2]} {dac_loop[1].dac_inist/data[3]} {dac_loop[1].dac_inist/data[4]} {dac_loop[1].dac_inist/data[5]} {dac_loop[1].dac_inist/data[6]} {dac_loop[1].dac_inist/data[7]} {dac_loop[1].dac_inist/data[8]} {dac_loop[1].dac_inist/data[9]} {dac_loop[1].dac_inist/data[10]} {dac_loop[1].dac_inist/data[11]} {dac_loop[1].dac_inist/data[12]} {dac_loop[1].dac_inist/data[13]} {dac_loop[1].dac_inist/data[14]} {dac_loop[1].dac_inist/data[15]} {dac_loop[1].dac_inist/data[16]} {dac_loop[1].dac_inist/data[17]} {dac_loop[1].dac_inist/data[18]} {dac_loop[1].dac_inist/data[19]} {dac_loop[1].dac_inist/data[20]} {dac_loop[1].dac_inist/data[21]} {dac_loop[1].dac_inist/data[22]} {dac_loop[1].dac_inist/data[23]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe6]
+set_property port_width 3 [get_debug_ports u_ila_2/probe6]
+connect_debug_port u_ila_2/probe6 [get_nets [list {dac_loop[1].dac_inist/dac_state[0]} {dac_loop[1].dac_inist/dac_state[1]} {dac_loop[1].dac_inist/dac_state[2]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe7]
+set_property port_width 3 [get_debug_ports u_ila_2/probe7]
+connect_debug_port u_ila_2/probe7 [get_nets [list {dac_loop[2].dac_inist/dac_ad5760_inst/dac_state[0]} {dac_loop[2].dac_inist/dac_ad5760_inst/dac_state[1]} {dac_loop[2].dac_inist/dac_ad5760_inst/dac_state[2]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe8]
+set_property port_width 24 [get_debug_ports u_ila_2/probe8]
+connect_debug_port u_ila_2/probe8 [get_nets [list {dac_loop[0].dac_inist/data[0]} {dac_loop[0].dac_inist/data[1]} {dac_loop[0].dac_inist/data[2]} {dac_loop[0].dac_inist/data[3]} {dac_loop[0].dac_inist/data[4]} {dac_loop[0].dac_inist/data[5]} {dac_loop[0].dac_inist/data[6]} {dac_loop[0].dac_inist/data[7]} {dac_loop[0].dac_inist/data[8]} {dac_loop[0].dac_inist/data[9]} {dac_loop[0].dac_inist/data[10]} {dac_loop[0].dac_inist/data[11]} {dac_loop[0].dac_inist/data[12]} {dac_loop[0].dac_inist/data[13]} {dac_loop[0].dac_inist/data[14]} {dac_loop[0].dac_inist/data[15]} {dac_loop[0].dac_inist/data[16]} {dac_loop[0].dac_inist/data[17]} {dac_loop[0].dac_inist/data[18]} {dac_loop[0].dac_inist/data[19]} {dac_loop[0].dac_inist/data[20]} {dac_loop[0].dac_inist/data[21]} {dac_loop[0].dac_inist/data[22]} {dac_loop[0].dac_inist/data[23]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe9]
+set_property port_width 3 [get_debug_ports u_ila_2/probe9]
+connect_debug_port u_ila_2/probe9 [get_nets [list {dac_loop[0].dac_inist/dac_state[0]} {dac_loop[0].dac_inist/dac_state[1]} {dac_loop[0].dac_inist/dac_state[2]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe10]
+set_property port_width 32 [get_debug_ports u_ila_2/probe10]
+connect_debug_port u_ila_2/probe10 [get_nets [list {dac_loop[0].dac_inist/cnt[0]} {dac_loop[0].dac_inist/cnt[1]} {dac_loop[0].dac_inist/cnt[2]} {dac_loop[0].dac_inist/cnt[3]} {dac_loop[0].dac_inist/cnt[4]} {dac_loop[0].dac_inist/cnt[5]} {dac_loop[0].dac_inist/cnt[6]} {dac_loop[0].dac_inist/cnt[7]} {dac_loop[0].dac_inist/cnt[8]} {dac_loop[0].dac_inist/cnt[9]} {dac_loop[0].dac_inist/cnt[10]} {dac_loop[0].dac_inist/cnt[11]} {dac_loop[0].dac_inist/cnt[12]} {dac_loop[0].dac_inist/cnt[13]} {dac_loop[0].dac_inist/cnt[14]} {dac_loop[0].dac_inist/cnt[15]} {dac_loop[0].dac_inist/cnt[16]} {dac_loop[0].dac_inist/cnt[17]} {dac_loop[0].dac_inist/cnt[18]} {dac_loop[0].dac_inist/cnt[19]} {dac_loop[0].dac_inist/cnt[20]} {dac_loop[0].dac_inist/cnt[21]} {dac_loop[0].dac_inist/cnt[22]} {dac_loop[0].dac_inist/cnt[23]} {dac_loop[0].dac_inist/cnt[24]} {dac_loop[0].dac_inist/cnt[25]} {dac_loop[0].dac_inist/cnt[26]} {dac_loop[0].dac_inist/cnt[27]} {dac_loop[0].dac_inist/cnt[28]} {dac_loop[0].dac_inist/cnt[29]} {dac_loop[0].dac_inist/cnt[30]} {dac_loop[0].dac_inist/cnt[31]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe11]
+set_property port_width 3 [get_debug_ports u_ila_2/probe11]
+connect_debug_port u_ila_2/probe11 [get_nets [list {dac_loop[3].dac_inist/dac_ad5760_inst/dac_state[0]} {dac_loop[3].dac_inist/dac_ad5760_inst/dac_state[1]} {dac_loop[3].dac_inist/dac_ad5760_inst/dac_state[2]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe12]
+set_property port_width 3 [get_debug_ports u_ila_2/probe12]
+connect_debug_port u_ila_2/probe12 [get_nets [list {dac_loop[1].dac_inist/dac_ad5760_inst/dac_state[0]} {dac_loop[1].dac_inist/dac_ad5760_inst/dac_state[1]} {dac_loop[1].dac_inist/dac_ad5760_inst/dac_state[2]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe13]
+set_property port_width 3 [get_debug_ports u_ila_2/probe13]
+connect_debug_port u_ila_2/probe13 [get_nets [list {dac_loop[2].dac_inist/dac_state[0]} {dac_loop[2].dac_inist/dac_state[1]} {dac_loop[2].dac_inist/dac_state[2]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe14]
+set_property port_width 24 [get_debug_ports u_ila_2/probe14]
+connect_debug_port u_ila_2/probe14 [get_nets [list {dac_loop[2].dac_inist/data[0]} {dac_loop[2].dac_inist/data[1]} {dac_loop[2].dac_inist/data[2]} {dac_loop[2].dac_inist/data[3]} {dac_loop[2].dac_inist/data[4]} {dac_loop[2].dac_inist/data[5]} {dac_loop[2].dac_inist/data[6]} {dac_loop[2].dac_inist/data[7]} {dac_loop[2].dac_inist/data[8]} {dac_loop[2].dac_inist/data[9]} {dac_loop[2].dac_inist/data[10]} {dac_loop[2].dac_inist/data[11]} {dac_loop[2].dac_inist/data[12]} {dac_loop[2].dac_inist/data[13]} {dac_loop[2].dac_inist/data[14]} {dac_loop[2].dac_inist/data[15]} {dac_loop[2].dac_inist/data[16]} {dac_loop[2].dac_inist/data[17]} {dac_loop[2].dac_inist/data[18]} {dac_loop[2].dac_inist/data[19]} {dac_loop[2].dac_inist/data[20]} {dac_loop[2].dac_inist/data[21]} {dac_loop[2].dac_inist/data[22]} {dac_loop[2].dac_inist/data[23]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe15]
+set_property port_width 32 [get_debug_ports u_ila_2/probe15]
+connect_debug_port u_ila_2/probe15 [get_nets [list {dac_loop[2].dac_inist/cnt[0]} {dac_loop[2].dac_inist/cnt[1]} {dac_loop[2].dac_inist/cnt[2]} {dac_loop[2].dac_inist/cnt[3]} {dac_loop[2].dac_inist/cnt[4]} {dac_loop[2].dac_inist/cnt[5]} {dac_loop[2].dac_inist/cnt[6]} {dac_loop[2].dac_inist/cnt[7]} {dac_loop[2].dac_inist/cnt[8]} {dac_loop[2].dac_inist/cnt[9]} {dac_loop[2].dac_inist/cnt[10]} {dac_loop[2].dac_inist/cnt[11]} {dac_loop[2].dac_inist/cnt[12]} {dac_loop[2].dac_inist/cnt[13]} {dac_loop[2].dac_inist/cnt[14]} {dac_loop[2].dac_inist/cnt[15]} {dac_loop[2].dac_inist/cnt[16]} {dac_loop[2].dac_inist/cnt[17]} {dac_loop[2].dac_inist/cnt[18]} {dac_loop[2].dac_inist/cnt[19]} {dac_loop[2].dac_inist/cnt[20]} {dac_loop[2].dac_inist/cnt[21]} {dac_loop[2].dac_inist/cnt[22]} {dac_loop[2].dac_inist/cnt[23]} {dac_loop[2].dac_inist/cnt[24]} {dac_loop[2].dac_inist/cnt[25]} {dac_loop[2].dac_inist/cnt[26]} {dac_loop[2].dac_inist/cnt[27]} {dac_loop[2].dac_inist/cnt[28]} {dac_loop[2].dac_inist/cnt[29]} {dac_loop[2].dac_inist/cnt[30]} {dac_loop[2].dac_inist/cnt[31]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe16]
+set_property port_width 32 [get_debug_ports u_ila_2/probe16]
+connect_debug_port u_ila_2/probe16 [get_nets [list {dac_loop[1].dac_inist/cnt[0]} {dac_loop[1].dac_inist/cnt[1]} {dac_loop[1].dac_inist/cnt[2]} {dac_loop[1].dac_inist/cnt[3]} {dac_loop[1].dac_inist/cnt[4]} {dac_loop[1].dac_inist/cnt[5]} {dac_loop[1].dac_inist/cnt[6]} {dac_loop[1].dac_inist/cnt[7]} {dac_loop[1].dac_inist/cnt[8]} {dac_loop[1].dac_inist/cnt[9]} {dac_loop[1].dac_inist/cnt[10]} {dac_loop[1].dac_inist/cnt[11]} {dac_loop[1].dac_inist/cnt[12]} {dac_loop[1].dac_inist/cnt[13]} {dac_loop[1].dac_inist/cnt[14]} {dac_loop[1].dac_inist/cnt[15]} {dac_loop[1].dac_inist/cnt[16]} {dac_loop[1].dac_inist/cnt[17]} {dac_loop[1].dac_inist/cnt[18]} {dac_loop[1].dac_inist/cnt[19]} {dac_loop[1].dac_inist/cnt[20]} {dac_loop[1].dac_inist/cnt[21]} {dac_loop[1].dac_inist/cnt[22]} {dac_loop[1].dac_inist/cnt[23]} {dac_loop[1].dac_inist/cnt[24]} {dac_loop[1].dac_inist/cnt[25]} {dac_loop[1].dac_inist/cnt[26]} {dac_loop[1].dac_inist/cnt[27]} {dac_loop[1].dac_inist/cnt[28]} {dac_loop[1].dac_inist/cnt[29]} {dac_loop[1].dac_inist/cnt[30]} {dac_loop[1].dac_inist/cnt[31]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe17]
+set_property port_width 24 [get_debug_ports u_ila_2/probe17]
+connect_debug_port u_ila_2/probe17 [get_nets [list {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[0]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[1]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[2]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[3]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[4]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[5]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[6]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[7]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[8]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[9]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[10]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[11]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[12]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[13]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[14]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[15]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[16]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[17]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[18]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[19]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[20]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[21]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[22]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_data_sr[23]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe18]
+set_property port_width 5 [get_debug_ports u_ila_2/probe18]
+connect_debug_port u_ila_2/probe18 [get_nets [list {dac_loop[3].dac_inist/dac_ad5760_inst/sig_bit_count[0]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_bit_count[1]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_bit_count[2]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_bit_count[3]} {dac_loop[3].dac_inist/dac_ad5760_inst/sig_bit_count[4]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe19]
+set_property port_width 5 [get_debug_ports u_ila_2/probe19]
+connect_debug_port u_ila_2/probe19 [get_nets [list {dac_loop[0].dac_inist/dac_ad5760_inst/sig_bit_count[0]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_bit_count[1]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_bit_count[2]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_bit_count[3]} {dac_loop[0].dac_inist/dac_ad5760_inst/sig_bit_count[4]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe20]
+set_property port_width 5 [get_debug_ports u_ila_2/probe20]
+connect_debug_port u_ila_2/probe20 [get_nets [list {dac_loop[1].dac_inist/dac_ad5760_inst/sig_bit_count[0]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_bit_count[1]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_bit_count[2]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_bit_count[3]} {dac_loop[1].dac_inist/dac_ad5760_inst/sig_bit_count[4]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe21]
+set_property port_width 16 [get_debug_ports u_ila_2/probe21]
+connect_debug_port u_ila_2/probe21 [get_nets [list {decoder/dac_data_sync[0]_0[0]} {decoder/dac_data_sync[0]_0[1]} {decoder/dac_data_sync[0]_0[2]} {decoder/dac_data_sync[0]_0[3]} {decoder/dac_data_sync[0]_0[4]} {decoder/dac_data_sync[0]_0[5]} {decoder/dac_data_sync[0]_0[6]} {decoder/dac_data_sync[0]_0[7]} {decoder/dac_data_sync[0]_0[8]} {decoder/dac_data_sync[0]_0[9]} {decoder/dac_data_sync[0]_0[10]} {decoder/dac_data_sync[0]_0[11]} {decoder/dac_data_sync[0]_0[12]} {decoder/dac_data_sync[0]_0[13]} {decoder/dac_data_sync[0]_0[14]} {decoder/dac_data_sync[0]_0[15]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe22]
+set_property port_width 16 [get_debug_ports u_ila_2/probe22]
+connect_debug_port u_ila_2/probe22 [get_nets [list {decoder/dac_data_sync[1]_2[0]} {decoder/dac_data_sync[1]_2[1]} {decoder/dac_data_sync[1]_2[2]} {decoder/dac_data_sync[1]_2[3]} {decoder/dac_data_sync[1]_2[4]} {decoder/dac_data_sync[1]_2[5]} {decoder/dac_data_sync[1]_2[6]} {decoder/dac_data_sync[1]_2[7]} {decoder/dac_data_sync[1]_2[8]} {decoder/dac_data_sync[1]_2[9]} {decoder/dac_data_sync[1]_2[10]} {decoder/dac_data_sync[1]_2[11]} {decoder/dac_data_sync[1]_2[12]} {decoder/dac_data_sync[1]_2[13]} {decoder/dac_data_sync[1]_2[14]} {decoder/dac_data_sync[1]_2[15]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe23]
+set_property port_width 16 [get_debug_ports u_ila_2/probe23]
+connect_debug_port u_ila_2/probe23 [get_nets [list {decoder/dac_data_sync[2]_4[0]} {decoder/dac_data_sync[2]_4[1]} {decoder/dac_data_sync[2]_4[2]} {decoder/dac_data_sync[2]_4[3]} {decoder/dac_data_sync[2]_4[4]} {decoder/dac_data_sync[2]_4[5]} {decoder/dac_data_sync[2]_4[6]} {decoder/dac_data_sync[2]_4[7]} {decoder/dac_data_sync[2]_4[8]} {decoder/dac_data_sync[2]_4[9]} {decoder/dac_data_sync[2]_4[10]} {decoder/dac_data_sync[2]_4[11]} {decoder/dac_data_sync[2]_4[12]} {decoder/dac_data_sync[2]_4[13]} {decoder/dac_data_sync[2]_4[14]} {decoder/dac_data_sync[2]_4[15]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe24]
+set_property port_width 16 [get_debug_ports u_ila_2/probe24]
+connect_debug_port u_ila_2/probe24 [get_nets [list {decoder/dac_data_sync[3]_6[0]} {decoder/dac_data_sync[3]_6[1]} {decoder/dac_data_sync[3]_6[2]} {decoder/dac_data_sync[3]_6[3]} {decoder/dac_data_sync[3]_6[4]} {decoder/dac_data_sync[3]_6[5]} {decoder/dac_data_sync[3]_6[6]} {decoder/dac_data_sync[3]_6[7]} {decoder/dac_data_sync[3]_6[8]} {decoder/dac_data_sync[3]_6[9]} {decoder/dac_data_sync[3]_6[10]} {decoder/dac_data_sync[3]_6[11]} {decoder/dac_data_sync[3]_6[12]} {decoder/dac_data_sync[3]_6[13]} {decoder/dac_data_sync[3]_6[14]} {decoder/dac_data_sync[3]_6[15]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe25]
+set_property port_width 16 [get_debug_ports u_ila_2/probe25]
+connect_debug_port u_ila_2/probe25 [get_nets [list {decoder/dac_data[0]_1[0]} {decoder/dac_data[0]_1[1]} {decoder/dac_data[0]_1[2]} {decoder/dac_data[0]_1[3]} {decoder/dac_data[0]_1[4]} {decoder/dac_data[0]_1[5]} {decoder/dac_data[0]_1[6]} {decoder/dac_data[0]_1[7]} {decoder/dac_data[0]_1[8]} {decoder/dac_data[0]_1[9]} {decoder/dac_data[0]_1[10]} {decoder/dac_data[0]_1[11]} {decoder/dac_data[0]_1[12]} {decoder/dac_data[0]_1[13]} {decoder/dac_data[0]_1[14]} {decoder/dac_data[0]_1[15]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe26]
+set_property port_width 16 [get_debug_ports u_ila_2/probe26]
+connect_debug_port u_ila_2/probe26 [get_nets [list {decoder/dac_data[1]_3[0]} {decoder/dac_data[1]_3[1]} {decoder/dac_data[1]_3[2]} {decoder/dac_data[1]_3[3]} {decoder/dac_data[1]_3[4]} {decoder/dac_data[1]_3[5]} {decoder/dac_data[1]_3[6]} {decoder/dac_data[1]_3[7]} {decoder/dac_data[1]_3[8]} {decoder/dac_data[1]_3[9]} {decoder/dac_data[1]_3[10]} {decoder/dac_data[1]_3[11]} {decoder/dac_data[1]_3[12]} {decoder/dac_data[1]_3[13]} {decoder/dac_data[1]_3[14]} {decoder/dac_data[1]_3[15]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe27]
+set_property port_width 16 [get_debug_ports u_ila_2/probe27]
+connect_debug_port u_ila_2/probe27 [get_nets [list {decoder/dac_data[2]_5[0]} {decoder/dac_data[2]_5[1]} {decoder/dac_data[2]_5[2]} {decoder/dac_data[2]_5[3]} {decoder/dac_data[2]_5[4]} {decoder/dac_data[2]_5[5]} {decoder/dac_data[2]_5[6]} {decoder/dac_data[2]_5[7]} {decoder/dac_data[2]_5[8]} {decoder/dac_data[2]_5[9]} {decoder/dac_data[2]_5[10]} {decoder/dac_data[2]_5[11]} {decoder/dac_data[2]_5[12]} {decoder/dac_data[2]_5[13]} {decoder/dac_data[2]_5[14]} {decoder/dac_data[2]_5[15]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe28]
+set_property port_width 16 [get_debug_ports u_ila_2/probe28]
+connect_debug_port u_ila_2/probe28 [get_nets [list {decoder/dac_data[3]_7[0]} {decoder/dac_data[3]_7[1]} {decoder/dac_data[3]_7[2]} {decoder/dac_data[3]_7[3]} {decoder/dac_data[3]_7[4]} {decoder/dac_data[3]_7[5]} {decoder/dac_data[3]_7[6]} {decoder/dac_data[3]_7[7]} {decoder/dac_data[3]_7[8]} {decoder/dac_data[3]_7[9]} {decoder/dac_data[3]_7[10]} {decoder/dac_data[3]_7[11]} {decoder/dac_data[3]_7[12]} {decoder/dac_data[3]_7[13]} {decoder/dac_data[3]_7[14]} {decoder/dac_data[3]_7[15]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe29]
+set_property port_width 32 [get_debug_ports u_ila_2/probe29]
+connect_debug_port u_ila_2/probe29 [get_nets [list {dac_loop[3].dac_inist/cnt[0]} {dac_loop[3].dac_inist/cnt[1]} {dac_loop[3].dac_inist/cnt[2]} {dac_loop[3].dac_inist/cnt[3]} {dac_loop[3].dac_inist/cnt[4]} {dac_loop[3].dac_inist/cnt[5]} {dac_loop[3].dac_inist/cnt[6]} {dac_loop[3].dac_inist/cnt[7]} {dac_loop[3].dac_inist/cnt[8]} {dac_loop[3].dac_inist/cnt[9]} {dac_loop[3].dac_inist/cnt[10]} {dac_loop[3].dac_inist/cnt[11]} {dac_loop[3].dac_inist/cnt[12]} {dac_loop[3].dac_inist/cnt[13]} {dac_loop[3].dac_inist/cnt[14]} {dac_loop[3].dac_inist/cnt[15]} {dac_loop[3].dac_inist/cnt[16]} {dac_loop[3].dac_inist/cnt[17]} {dac_loop[3].dac_inist/cnt[18]} {dac_loop[3].dac_inist/cnt[19]} {dac_loop[3].dac_inist/cnt[20]} {dac_loop[3].dac_inist/cnt[21]} {dac_loop[3].dac_inist/cnt[22]} {dac_loop[3].dac_inist/cnt[23]} {dac_loop[3].dac_inist/cnt[24]} {dac_loop[3].dac_inist/cnt[25]} {dac_loop[3].dac_inist/cnt[26]} {dac_loop[3].dac_inist/cnt[27]} {dac_loop[3].dac_inist/cnt[28]} {dac_loop[3].dac_inist/cnt[29]} {dac_loop[3].dac_inist/cnt[30]} {dac_loop[3].dac_inist/cnt[31]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe30]
+set_property port_width 24 [get_debug_ports u_ila_2/probe30]
+connect_debug_port u_ila_2/probe30 [get_nets [list {dac_loop[3].dac_inist/data[0]} {dac_loop[3].dac_inist/data[1]} {dac_loop[3].dac_inist/data[2]} {dac_loop[3].dac_inist/data[3]} {dac_loop[3].dac_inist/data[4]} {dac_loop[3].dac_inist/data[5]} {dac_loop[3].dac_inist/data[6]} {dac_loop[3].dac_inist/data[7]} {dac_loop[3].dac_inist/data[8]} {dac_loop[3].dac_inist/data[9]} {dac_loop[3].dac_inist/data[10]} {dac_loop[3].dac_inist/data[11]} {dac_loop[3].dac_inist/data[12]} {dac_loop[3].dac_inist/data[13]} {dac_loop[3].dac_inist/data[14]} {dac_loop[3].dac_inist/data[15]} {dac_loop[3].dac_inist/data[16]} {dac_loop[3].dac_inist/data[17]} {dac_loop[3].dac_inist/data[18]} {dac_loop[3].dac_inist/data[19]} {dac_loop[3].dac_inist/data[20]} {dac_loop[3].dac_inist/data[21]} {dac_loop[3].dac_inist/data[22]} {dac_loop[3].dac_inist/data[23]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe31]
+set_property port_width 3 [get_debug_ports u_ila_2/probe31]
+connect_debug_port u_ila_2/probe31 [get_nets [list {dac_loop[3].dac_inist/dac_state[0]} {dac_loop[3].dac_inist/dac_state[1]} {dac_loop[3].dac_inist/dac_state[2]}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe32]
+set_property port_width 1 [get_debug_ports u_ila_2/probe32]
+connect_debug_port u_ila_2/probe32 [get_nets [list {dac_loop[3].dac_inist/busy}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe33]
+set_property port_width 1 [get_debug_ports u_ila_2/probe33]
+connect_debug_port u_ila_2/probe33 [get_nets [list {dac_loop[2].dac_inist/busy}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe34]
+set_property port_width 1 [get_debug_ports u_ila_2/probe34]
+connect_debug_port u_ila_2/probe34 [get_nets [list {dac_loop[0].dac_inist/busy}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe35]
+set_property port_width 1 [get_debug_ports u_ila_2/probe35]
+connect_debug_port u_ila_2/probe35 [get_nets [list {dac_loop[1].dac_inist/busy}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe36]
+set_property port_width 1 [get_debug_ports u_ila_2/probe36]
+connect_debug_port u_ila_2/probe36 [get_nets [list {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_mosi}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe37]
+set_property port_width 1 [get_debug_ports u_ila_2/probe37]
+connect_debug_port u_ila_2/probe37 [get_nets [list {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_mosi}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe38]
+set_property port_width 1 [get_debug_ports u_ila_2/probe38]
+connect_debug_port u_ila_2/probe38 [get_nets [list {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_mosi}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe39]
+set_property port_width 1 [get_debug_ports u_ila_2/probe39]
+connect_debug_port u_ila_2/probe39 [get_nets [list {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_mosi}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe40]
+set_property port_width 1 [get_debug_ports u_ila_2/probe40]
+connect_debug_port u_ila_2/probe40 [get_nets [list {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_sclk}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe41]
+set_property port_width 1 [get_debug_ports u_ila_2/probe41]
+connect_debug_port u_ila_2/probe41 [get_nets [list {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_sclk}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe42]
+set_property port_width 1 [get_debug_ports u_ila_2/probe42]
+connect_debug_port u_ila_2/probe42 [get_nets [list {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_sclk}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe43]
+set_property port_width 1 [get_debug_ports u_ila_2/probe43]
+connect_debug_port u_ila_2/probe43 [get_nets [list {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_sclk}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe44]
+set_property port_width 1 [get_debug_ports u_ila_2/probe44]
+connect_debug_port u_ila_2/probe44 [get_nets [list {dac_loop[2].dac_inist/dac_ad5760_inst/sig_dac_syncn}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe45]
+set_property port_width 1 [get_debug_ports u_ila_2/probe45]
+connect_debug_port u_ila_2/probe45 [get_nets [list {dac_loop[3].dac_inist/dac_ad5760_inst/sig_dac_syncn}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe46]
+set_property port_width 1 [get_debug_ports u_ila_2/probe46]
+connect_debug_port u_ila_2/probe46 [get_nets [list {dac_loop[1].dac_inist/dac_ad5760_inst/sig_dac_syncn}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe47]
+set_property port_width 1 [get_debug_ports u_ila_2/probe47]
+connect_debug_port u_ila_2/probe47 [get_nets [list {dac_loop[0].dac_inist/dac_ad5760_inst/sig_dac_syncn}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe48]
+set_property port_width 1 [get_debug_ports u_ila_2/probe48]
+connect_debug_port u_ila_2/probe48 [get_nets [list {dac_loop[1].dac_inist/dac_ad5760_inst/sig_has_trig}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe49]
+set_property port_width 1 [get_debug_ports u_ila_2/probe49]
+connect_debug_port u_ila_2/probe49 [get_nets [list {dac_loop[0].dac_inist/dac_ad5760_inst/sig_has_trig}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe50]
+set_property port_width 1 [get_debug_ports u_ila_2/probe50]
+connect_debug_port u_ila_2/probe50 [get_nets [list {dac_loop[2].dac_inist/dac_ad5760_inst/sig_has_trig}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe51]
+set_property port_width 1 [get_debug_ports u_ila_2/probe51]
+connect_debug_port u_ila_2/probe51 [get_nets [list {dac_loop[3].dac_inist/dac_ad5760_inst/sig_has_trig}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe52]
+set_property port_width 1 [get_debug_ports u_ila_2/probe52]
+connect_debug_port u_ila_2/probe52 [get_nets [list {dac_loop[3].dac_inist/trig}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe53]
+set_property port_width 1 [get_debug_ports u_ila_2/probe53]
+connect_debug_port u_ila_2/probe53 [get_nets [list {dac_loop[2].dac_inist/trig}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe54]
+set_property port_width 1 [get_debug_ports u_ila_2/probe54]
+connect_debug_port u_ila_2/probe54 [get_nets [list {dac_loop[0].dac_inist/trig}]]
+create_debug_port u_ila_2 probe
+set_property PROBE_TYPE DATA_AND_TRIGGER [get_debug_ports u_ila_2/probe55]
+set_property port_width 1 [get_debug_ports u_ila_2/probe55]
+connect_debug_port u_ila_2/probe55 [get_nets [list {dac_loop[1].dac_inist/trig}]]
 set_property C_CLK_INPUT_FREQ_HZ 300000000 [get_debug_cores dbg_hub]
 set_property C_ENABLE_CLK_DIVIDER false [get_debug_cores dbg_hub]
 set_property C_USER_SCAN_CHAIN 1 [get_debug_cores dbg_hub]
