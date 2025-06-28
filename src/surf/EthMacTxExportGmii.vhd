@@ -25,7 +25,8 @@ use surf.EthMacPkg.all;
 
 entity EthMacTxExportGmii is
    generic (
-      TPD_G : time := 1 ns);
+      TPD_G : time := 1 ns;
+      RST_POLARITY_G : sl := '1');
    port (
       -- Clock and Reset
       ethClkEn       : in  sl;
@@ -123,6 +124,7 @@ begin
       generic map (
          -- General Configurations
          TPD_G               => TPD_G,
+         RST_POLARITY_G      => RST_POLARITY_G,
          READY_EN_G          => true,
          -- AXI Stream Port Configurations
          SLAVE_AXI_CONFIG_G  => INT_EMAC_AXIS_CONFIG_C,  -- 128-bit AXI stream interface
@@ -166,7 +168,7 @@ begin
                v.gmiiTxEn := '0';
                v.gmiiTxEr := '0';
                -- Wait for start flag
-               if ((macMaster.tValid = '1') and (ethRst = '0')) then
+               if ((macMaster.tValid = '1') and (ethRst = not RST_POLARITY_G)) then
                   -- Phy is ready
                   if phyReady = '1' then
                      v.state := TX_PREAMBLE_S;
@@ -274,7 +276,7 @@ begin
       crcIn        <= v.crcIn;
 
       -- Reset
-      if (ethRst = '1') then
+      if (ethRst = RST_POLARITY_G) then
          v := REG_INIT_C;
       end if;
 

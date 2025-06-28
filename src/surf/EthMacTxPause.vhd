@@ -27,6 +27,7 @@ use surf.EthMacPkg.all;
 entity EthMacTxPause is
    generic (
       TPD_G           : time                    := 1 ns;
+      RST_POLARITY_G  : sl                      := '1';
       PAUSE_EN_G      : boolean                 := true;
       PAUSE_512BITS_G : natural range 1 to 1024 := 8);
    port (
@@ -210,7 +211,7 @@ begin
          sAxisSlave <= v.sAxisSlave;
 
          -- Reset
-         if (ethRst = '1') then
+         if (ethRst = RST_POLARITY_G) then
             v := REG_INIT_C;
          end if;
 

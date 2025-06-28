@@ -25,9 +25,10 @@ use surf.EthMacPkg.all;
 
 entity ArpEngine is
    generic (
-      TPD_G         : time     := 1 ns;
-      CLIENT_SIZE_G : positive := 1;
-      CLK_FREQ_G    : real     := 156.25E+06);  -- In units of Hz
+      TPD_G          : time     := 1 ns;
+      RST_POLARITY_G : std_logic := '1';
+      CLIENT_SIZE_G  : positive := 1;
+      CLK_FREQ_G     : real     := 156.25E+06);  -- In units of Hz
    port (
       -- Local Configuration
       localMac      : in  slv(47 downto 0);
@@ -314,7 +315,7 @@ begin
       ibArpSlave   <= v.ibArpSlave;
 
       -- Reset
-      if (rst = '1') then
+      if (rst = RST_POLARITY_G) then
          v := REG_INIT_C;
       end if;
 

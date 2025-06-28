@@ -26,7 +26,8 @@ use unisim.vcomponents.all;
 
 entity TenGigEthGthUltraScaleRst is
    generic (
-      TPD_G : time := 1 ns);
+      TPD_G          : time := 1 ns;
+      RST_POLARITY_G : sl   := '1');
    port (
       coreClk   : in  sl;
       coreRst   : in  sl;
@@ -50,7 +51,8 @@ begin
 
    U_RstSync : entity surf.RstSync
       generic map (
-         TPD_G => TPD_G)
+         TPD_G          => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G)
       port map (
          clk      => phyClock,
          asyncRst => coreRst,
@@ -60,7 +62,8 @@ begin
 
    U_Sync : entity surf.Synchronizer
       generic map (
-         TPD_G => TPD_G)
+         TPD_G          => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G)
       port map (
          clk     => phyClock,
          dataIn  => ready,

@@ -23,6 +23,7 @@ use surf.EthMacPkg.all;
 entity IpV4Engine is
    generic (
       TPD_G           : time            := 1 ns;  -- Simulation parameter only
+      RST_POLARITY_G  : std_logic       := '1';
       PROTOCOL_SIZE_G : positive        := 1;  -- Default to 1x protocol
       PROTOCOL_G      : Slv8Array       := (0 => UDP_C);  -- Default to UDP protocol
       CLIENT_SIZE_G   : positive        := 1;  -- Sets the number of attached client engines
@@ -96,7 +97,8 @@ begin
 
    U_EthFrameDeMux : entity surf.IpV4EngineDeMux
       generic map (
-         TPD_G => TPD_G)
+         TPD_G => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G)
       port map (
          -- Local Configurations
          localMac     => localMac,
@@ -114,8 +116,9 @@ begin
 
    U_EthFrameMux : entity surf.AxiStreamMux
       generic map (
-         TPD_G        => TPD_G,
-         NUM_SLAVES_G => 2)
+         TPD_G          => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G,
+         NUM_SLAVES_G   => 2)
       port map (
          -- Clock and reset
          axisClk         => clk,
@@ -131,9 +134,10 @@ begin
 
    U_ArpEngine : entity surf.ArpEngine
       generic map (
-         TPD_G         => TPD_G,
-         CLIENT_SIZE_G => CLIENT_SIZE_G,
-         CLK_FREQ_G    => CLK_FREQ_G)
+         TPD_G          => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G,
+         CLIENT_SIZE_G  => CLIENT_SIZE_G,
+         CLK_FREQ_G     => CLK_FREQ_G)
       port map (
          -- Local Configurations
          localMac      => localMac,
@@ -155,6 +159,7 @@ begin
    U_IpV4EngineRx : entity surf.IpV4EngineRx
       generic map (
          TPD_G           => TPD_G,
+         RST_POLARITY_G  => RST_POLARITY_G,
          PROTOCOL_SIZE_G => PROTOCOL_SIZE_C,
          PROTOCOL_G      => PROTOCOL_C)
       port map (
@@ -173,6 +178,7 @@ begin
    U_IpV4EngineTx : entity surf.IpV4EngineTx
       generic map (
          TPD_G           => TPD_G,
+         RST_POLARITY_G  => RST_POLARITY_G,
          PROTOCOL_SIZE_G => PROTOCOL_SIZE_C,
          PROTOCOL_G      => PROTOCOL_C,
          TTL_G           => TTL_G)
@@ -193,7 +199,8 @@ begin
 
    U_IcmpEngine : entity surf.IcmpEngine
       generic map (
-         TPD_G => TPD_G)
+         TPD_G          => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G)
       port map (
          -- Local Configurations
          localIp      => localIp,
@@ -209,9 +216,10 @@ begin
    GEN_IGMP : if (IGMP_G = true) generate
       U_IgmpV2Engine : entity surf.IgmpV2Engine
          generic map (
-            TPD_G         => TPD_G,
-            IGMP_GRP_SIZE => IGMP_GRP_SIZE,
-            CLK_FREQ_G    => CLK_FREQ_G)
+            TPD_G          => TPD_G,
+            RST_POLARITY_G => RST_POLARITY_G,
+            IGMP_GRP_SIZE  => IGMP_GRP_SIZE,
+            CLK_FREQ_G     => CLK_FREQ_G)
          port map (
             -- Local Configurations
             localIp      => localIp,

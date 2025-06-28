@@ -25,9 +25,10 @@ use surf.EthMacPkg.all;
 
 entity EthMacRxCsum is
    generic (
-      TPD_G       : time    := 1 ns;
-      JUMBO_G     : boolean := true;
-      ROCEV2_EN_G : boolean := false);
+      TPD_G          : time    := 1 ns;
+      RST_POLARITY_G : sl      := '1';
+      JUMBO_G        : boolean := true;
+      ROCEV2_EN_G    : boolean := false);
    port (
       -- Clock and Reset
       ethClk      : in  sl;
@@ -363,7 +364,7 @@ begin
       dbg                  <= dummy;
 
       -- Reset
-      if (ethRst = '1') then
+      if (ethRst = RST_POLARITY_G) then
          v := REG_INIT_C;
       end if;
 

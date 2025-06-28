@@ -25,6 +25,7 @@ use surf.AxiStreamPkg.all;
 entity UdpEngineArp is
    generic (
       TPD_G          : time     := 1 ns;
+      RST_POLARITY_G : std_logic := '1';
       CLIENT_SIZE_G  : positive := 1;
       CLK_FREQ_G     : real     := 156.25E+06;
       COMM_TIMEOUT_G : positive := 30;
@@ -221,7 +222,7 @@ begin
       arpAckSlaves <= v.arpAckSlaves;
 
       -- Reset
-      if (rst = '1') then
+      if (rst = RST_POLARITY_G) then
          v := REG_INIT_C;
       end if;
 

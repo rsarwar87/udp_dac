@@ -25,8 +25,9 @@ use surf.EthMacPkg.all;
 
 entity EthMacRxImportGmii is
    generic (
-      TPD_G        : time   := 1 ns;
-      SYNTH_MODE_G : string := "inferred");  -- Synthesis mode for internal RAMs
+      TPD_G          : time   := 1 ns;
+      RST_POLARITY_G : sl     := '1';
+      SYNTH_MODE_G   : string := "inferred");  -- Synthesis mode for internal RAMs
    port (
       -- Clock and Reset
       ethClkEn    : in  sl;
@@ -95,6 +96,7 @@ architecture rtl of EthMacRxImportGmii is
    signal crcOut    : slv(31 downto 0);
    signal crcIn     : slv(31 downto 0);
    signal macMaster : AxiStreamMasterType;
+   signal crcRstLocal : sl;
 
 --   attribute dont_touch              : string;
 --   attribute dont_touch of r         : signal is "TRUE";
@@ -104,10 +106,13 @@ architecture rtl of EthMacRxImportGmii is
 
 begin
 
+   crcRstLocal <= not ethRst when (RST_POLARITY_G = '0') else ethRst;
+
    DATA_MUX : entity surf.AxiStreamFifoV2
       generic map (
          -- General Configurations
          TPD_G               => TPD_G,
+         RST_POLARITY_G      => RST_POLARITY_G,
          PIPE_STAGES_G       => 0,
          SLAVE_READY_EN_G    => true,
          VALID_THOLD_G       => 1,
@@ -132,7 +137,7 @@ begin
          mAxisMaster => macIbMaster,                     -- 128-bit AXI stream interface
          mAxisSlave  => AXI_STREAM_SLAVE_FORCE_C);
 
-   comb : process (crcIn, crcOut, ethClkEn, ethRst, gmiiRxDv, gmiiRxEr,
+   comb : process (crcIn, crcOut, ethClkEn, ethRst, crcRstLocal, gmiiRxDv, gmiiRxEr,
                    gmiiRxd, phyReady, r) is
       variable v : RegType;
    begin
@@ -159,7 +164,7 @@ begin
          v.delRxDvSr := r.delRxDvSr(6 downto 0) & r.delRxDv;
 
          -- Check for CRC reset
-         v.crcReset := r.delRxDvSr(2) or ethRst or (not phyReady);
+         v.crcReset := r.delRxDvSr(2) or crcRstLocal or (not phyReady);
 
          -- State Machine
          case r.state is
@@ -219,7 +224,7 @@ begin
       end if;
 
       -- Reset
-      if (ethRst = '1') then
+      if (ethRst = RST_POLARITY_G) then
          v := REG_INIT_C;
       end if;
 

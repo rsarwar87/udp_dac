@@ -24,9 +24,10 @@ use surf.StdRtlPkg.all;
 
 entity EthMacTxExport is
    generic (
-      TPD_G        : time   := 1 ns;
-      PHY_TYPE_G   : string := "XGMII";
-      SYNTH_MODE_G : string := "inferred");
+      TPD_G          : time   := 1 ns;
+      RST_POLARITY_G : sl     := '1';
+      PHY_TYPE_G     : string := "XGMII";
+      SYNTH_MODE_G   : string := "inferred");
    port (
       -- Clock and Reset
       ethClkEn       : in  sl;
@@ -61,7 +62,8 @@ begin
    U_40G : if (PHY_TYPE_G = "XLGMII") generate
       U_XLGMII : entity surf.EthMacTxExportXlgmii
          generic map (
-            TPD_G => TPD_G)
+            TPD_G => TPD_G,
+            RST_POLARITY_G => RST_POLARITY_G)
          port map (
             -- Clock and Reset
             ethClk         => ethClk,
@@ -89,6 +91,7 @@ begin
       U_XGMII : entity surf.EthMacTxExportXgmii
          generic map (
             TPD_G        => TPD_G,
+            RST_POLARITY_G => RST_POLARITY_G,
             SYNTH_MODE_G => SYNTH_MODE_G)
          port map (
             -- Clock and Reset
@@ -116,7 +119,8 @@ begin
    U_1G : if (PHY_TYPE_G = "GMII") generate
       U_GMII : entity surf.EthMacTxExportGmii
          generic map (
-            TPD_G => TPD_G)
+            TPD_G => TPD_G,
+            RST_POLARITY_G => RST_POLARITY_G)
          port map (
             -- Clock and Reset
             ethClkEn       => ethClkEn,

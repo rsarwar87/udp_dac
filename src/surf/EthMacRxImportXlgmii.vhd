@@ -25,7 +25,8 @@ use surf.EthMacPkg.all;
 
 entity EthMacRxImportXlgmii is
    generic (
-      TPD_G : time := 1 ns);
+      TPD_G          : time := 1 ns;
+      RST_POLARITY_G : sl   := '1');
    port (
       -- Clock and Reset
       ethClk      : in  sl;

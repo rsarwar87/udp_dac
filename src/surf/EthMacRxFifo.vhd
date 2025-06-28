@@ -25,6 +25,7 @@ use surf.EthMacPkg.all;
 entity EthMacRxFifo is
    generic (
       TPD_G             : time                   := 1 ns;
+      RST_POLARITY_G    : sl                     := '1';
       SYNTH_MODE_G      : string                 := "inferred";
       MEMORY_TYPE_G     : string                 := "block";
       DROP_ERR_PKT_G    : boolean                := true;
@@ -89,6 +90,7 @@ begin
       generic map (
          -- General Configurations
          TPD_G               => TPD_G,
+         RST_POLARITY_G      => RST_POLARITY_G,
          INT_PIPE_STAGES_G   => INT_PIPE_STAGES_G,
          PIPE_STAGES_G       => PIPE_STAGES_G,
          SLAVE_READY_EN_G    => false,
@@ -124,6 +126,7 @@ begin
          generic map (
             -- General Configurations
             TPD_G               => TPD_G,
+            RST_POLARITY_G      => RST_POLARITY_G,
             INT_PIPE_STAGES_G   => INT_PIPE_STAGES_G,
             PIPE_STAGES_G       => PIPE_STAGES_G,
             SLAVE_READY_EN_G    => false,
@@ -171,7 +174,7 @@ begin
       rxFifoDrop <= r.rxFifoDrop;
 
       -- Reset
-      if (sRst = '1') or (phyReady = '0') then
+      if (sRst = RST_POLARITY_G) or (phyReady = '0') then
          v := REG_INIT_C;
       end if;
 

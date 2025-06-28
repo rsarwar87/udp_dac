@@ -28,6 +28,7 @@ entity AxiStreamFifoV2 is
    generic (
       -- General Configurations
       TPD_G             : time                  := 1 ns;
+      RST_POLARITY_G    : std_logic             := '1';
       RST_ASYNC_G       : boolean               := false;
       INT_PIPE_STAGES_G : natural range 0 to 16 := 0;  -- Internal FIFO setting
       PIPE_STAGES_G     : natural range 0 to 16 := 1;
@@ -185,6 +186,7 @@ begin
    U_SlaveResize : entity surf.AxiStreamGearbox
       generic map (
          TPD_G               => TPD_G,
+         RST_POLARITY_G      => RST_POLARITY_G,
          RST_ASYNC_G         => RST_ASYNC_G,
          READY_EN_G          => SLAVE_READY_EN_G,
          SLAVE_AXI_CONFIG_G  => SLAVE_AXI_CONFIG_G,
@@ -206,10 +208,10 @@ begin
    begin
       if FIFO_FIXED_THRESH_G then
          sAxisCtrl.pause <= fifoPFullVec(CASCADE_PAUSE_SEL_G) after TPD_G;
-      elsif (RST_ASYNC_G) and (sAxisRst = '1' or fifoWrCount >= fifoPauseThresh) then
+      elsif (RST_ASYNC_G) and (sAxisRst = RST_POLARITY_G or fifoWrCount >= fifoPauseThresh) then
          sAxisCtrl.pause <= '1' after TPD_G;
       elsif (rising_edge(sAxisClk)) then
-         if (RST_ASYNC_G = false) and (sAxisRst = '1' or fifoWrCount >= fifoPauseThresh) then
+         if (RST_ASYNC_G = false) and (sAxisRst = RST_POLARITY_G or fifoWrCount >= fifoPauseThresh) then
             sAxisCtrl.pause <= '1' after TPD_G;
          else
             sAxisCtrl.pause <= '0' after TPD_G;
@@ -239,7 +241,7 @@ begin
          CASCADE_SIZE_G     => CASCADE_SIZE_G,
          LAST_STAGE_ASYNC_G => true,
          PIPE_STAGES_G      => INT_PIPE_STAGES_G,
-         RST_POLARITY_G     => '1',
+         RST_POLARITY_G     => RST_POLARITY_G,
          RST_ASYNC_G        => false, -- Synchronous reset might be required here
          GEN_SYNC_FIFO_G    => GEN_SYNC_FIFO_G,
          FWFT_EN_G          => true,
@@ -276,7 +278,7 @@ begin
             CASCADE_SIZE_G     => CASCADE_SIZE_G,
             LAST_STAGE_ASYNC_G => true,
             PIPE_STAGES_G      => INT_PIPE_STAGES_G,
-            RST_POLARITY_G     => '1',
+            RST_POLARITY_G     => RST_POLARITY_G,
             RST_ASYNC_G        => false, -- Synchronous reset might be required here
             GEN_SYNC_FIFO_G    => GEN_SYNC_FIFO_G,
             MEMORY_TYPE_G      => "distributed",
@@ -301,13 +303,13 @@ begin
 
          process (mAxisClk, mAxisRst, fifoReadLast, fifoValidInt) is
          begin
-            if (RST_ASYNC_G) and (mAxisRst = '1' or fifoReadLast = '1' or fifoValidInt = '0') then
+            if (RST_ASYNC_G) and (mAxisRst = RST_POLARITY_G or fifoReadLast = '1' or fifoValidInt = '0') then
                fifoInFrame <= '0' after TPD_G;
 
             elsif (rising_edge(mAxisClk)) then
 
                -- Stop output if fifo valid goes away, wait until another block is ready
-               if (RST_ASYNC_G = false) and (mAxisRst = '1' or fifoReadLast = '1' or fifoValidInt = '0') then
+               if (RST_ASYNC_G = false) and (mAxisRst = RST_POLARITY_G or fifoReadLast = '1' or fifoValidInt = '0') then
                   fifoInFrame <= '0' after TPD_G;
 
                -- Start output when a block or end of frame is available
@@ -328,13 +330,13 @@ begin
 
          process (mAxisClk, mAxisRst) is
          begin
-            if (RST_ASYNC_G and mAxisRst = '1') then
+            if (RST_ASYNC_G and mAxisRst = RST_POLARITY_G) then
                fifoInFrame <= '0' after TPD_G;
                burstEn     <= '0' after TPD_G;
                burstLast   <= '0' after TPD_G;
                firstCycle  <= '1' after TPD_G;
             elsif (rising_edge(mAxisClk)) then
-               if (RST_ASYNC_G = false and mAxisRst = '1') or (fifoReadLast = '1') then
+               if (RST_ASYNC_G = false and mAxisRst = RST_POLARITY_G) or (fifoReadLast = '1') then
                   -- Reset the flags
                   fifoInFrame <= '0' after TPD_G;
                   burstEn     <= '0' after TPD_G;
@@ -392,6 +394,7 @@ begin
    U_MasterResize : entity surf.AxiStreamGearbox
       generic map (
          TPD_G               => TPD_G,
+         RST_POLARITY_G      => RST_POLARITY_G,
          RST_ASYNC_G         => RST_ASYNC_G,
          READY_EN_G          => true,
          SIDE_BAND_WIDTH_G   => 8,
@@ -415,6 +418,7 @@ begin
    Synchronizer_1 : entity surf.Synchronizer
       generic map (
          TPD_G          => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G,
          RST_ASYNC_G    => RST_ASYNC_G,
          OUT_POLARITY_G => '0')         -- invert
       port map (
@@ -430,6 +434,7 @@ begin
    U_Pipe : entity surf.AxiStreamPipeline
       generic map (
          TPD_G             => TPD_G,
+         RST_POLARITY_G    => RST_POLARITY_G,
          RST_ASYNC_G       => RST_ASYNC_G,
          SIDE_BAND_WIDTH_G => 8,
          PIPE_STAGES_G     => PIPE_STAGES_G)

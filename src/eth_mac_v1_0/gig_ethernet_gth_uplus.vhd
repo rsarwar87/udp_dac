@@ -34,6 +34,7 @@ entity ethernet_mac is
   generic (
 
 
+    RST_POLARITY_G       : std_logic                     := '1';
     IS_10G               : boolean                       := false;
     SIMULATION_G         : boolean                       := false;
     DEBUG_G              : string                        := "false";
@@ -46,8 +47,7 @@ entity ethernet_mac is
     -- Core clock
     userClk   : in std_logic;
     core_clk  : in std_logic;
-    core_aresetn : in std_logic;
-   
+    core_rst  : in  std_logic;
 
     -- Static configuration
     local_mac : in std_logic_vector(47 downto 0);
@@ -64,6 +64,20 @@ entity ethernet_mac is
     an_restart_config       : out std_logic                     := '0';
     an_interrupt            : in std_logic;
 
+      -- 10G Ethernet Control/Status
+      gtpowergood               : in std_logic                    := '0';
+      stat_tx_local_fault       : in std_logic                    := '0';
+      stat_rx_bad_code          : in std_logic                    := '0';
+      stat_rx_bad_code_valid    : in std_logic                    := '0';
+      stat_rx_block_lock        : in std_logic                    := '0';
+      stat_rx_error_valid       : in std_logic                    := '0';
+      stat_rx_fifo_error        : in std_logic                    := '0';
+      stat_rx_framing_err       : in std_logic                    := '0';
+      stat_rx_framing_err_valid : in std_logic                    := '0';
+      stat_rx_local_fault       : in std_logic                    := '0';
+      stat_rx_valid_ctrl_code   : in std_logic                    := '0';
+      stat_rx_status            : in std_logic                    := '0';
+      stat_rx_error             : in std_logic_vector(7 downto 0) := (others => '0');
     -- GMII PHY Interface
     gmiiRxDv : in std_logic                    := '0';
     gmiiRxEr : in std_logic                    := '0';
@@ -100,6 +114,7 @@ end ethernet_mac;
 architecture rtl of ethernet_mac is
 
   constant TPD_G : time := 1 ns;
+  constant PHY_TYPE_C : string := ite(IS_10G, "XGMII", "GMII");
 
   -- GT Clocking primitives interconnect
   signal localMacSync             : std_logic_vector(47 downto 0);
@@ -109,7 +124,6 @@ architecture rtl of ethernet_mac is
   signal ethClk, ethRst, phyReady : std_logic;
   signal ethConfig                : EthMacConfigType;
   signal ethStatus                : EthMacStatusType;
-  signal core_rst                 : std_logic;
   -- AXI-Stream Interface
   signal coreRxAxisMaster : AxiStreamMasterType; -- data to be transmitted
   signal coreRxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
@@ -129,14 +143,11 @@ begin
    ethConfig.dropOnPause <= '0';
 
   ------------------------------------------------------------------------------------------------
-  -- Resynchronize core_rst to Ethernet core clock domains using XPM
-  ------------------------------------------------------------------------------------------------
-  core_rst <= not core_aresetn;
-  ------------------------------------------------------------------------------------------------
   -- Gigabit ethernet customized from surf library
   u_GigEthGthUltraScaleCustom : entity work.GigEthGthUltraScaleCustom
     generic map(
       TPD_G                => 1 ns,
+         RST_POLARITY_G       => RST_POLARITY_G,
       DEBUG_G              => DEBUG_G,
       INT_PIPE_STAGES_G    => 1, -- left as default
       PIPE_STAGES_G        => 1, -- left as default
@@ -153,6 +164,7 @@ begin
       --
       core_clk    => core_clk,
       core_rst    => core_rst,
+
       dmaIbMaster => coreRxAxisMaster,
       dmaIbSlave  => coreRxAxisSlave,
       dmaObMaster => coreTxAxisMaster,
@@ -207,7 +219,7 @@ begin
     (
       dest_rst => ethRst,
       dest_clk => userClk,
-      src_rst  => not core_rst);
+      src_rst  => core_rst);
   end generate;
   ------------------------------------------------------------------------------------------------
   -- 10GBASE-R's Reset Module

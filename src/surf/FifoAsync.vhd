@@ -101,7 +101,7 @@ begin
    U_wrRst : entity surf.RstSync
       generic map (
          TPD_G           => TPD_G,
-         IN_POLARITY_G   => RST_POLARITY_G,
+         RST_POLARITY_G  => RST_POLARITY_G,
          RELEASE_DELAY_G => SYNC_STAGES_G)
       port map (
          clk      => wr_clk,
@@ -111,6 +111,7 @@ begin
    U_rdIndex : entity surf.SynchronizerVector
       generic map (
          TPD_G       => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G,
          RST_ASYNC_G => RST_ASYNC_G,
          STAGES_G    => SYNC_STAGES_G,
          WIDTH_G     => ADDR_WIDTH_G,
@@ -124,6 +125,7 @@ begin
    U_rdRdy : entity surf.Synchronizer
       generic map (
          TPD_G       => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G,
          RST_ASYNC_G => RST_ASYNC_G,
          STAGES_G    => SYNC_STAGES_G,
          INIT_G      => SYNC_INIT_C)
@@ -135,12 +137,13 @@ begin
 
    U_WR_FSM : entity surf.FifoWrFsm
       generic map(
-         TPD_G        => TPD_G,
-         RST_ASYNC_G  => RST_ASYNC_G,
-         FIFO_ASYNC_G => true,          -- ASYNC FIFO
-         DATA_WIDTH_G => DATA_WIDTH_G,
-         ADDR_WIDTH_G => ADDR_WIDTH_G,
-         FULL_THRES_G => FULL_THRES_G)
+         TPD_G          => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G,
+         RST_ASYNC_G    => RST_ASYNC_G,
+         FIFO_ASYNC_G   => true,        -- ASYNC FIFO
+         DATA_WIDTH_G   => DATA_WIDTH_G,
+         ADDR_WIDTH_G   => ADDR_WIDTH_G,
+         FULL_THRES_G   => FULL_THRES_G)
       port map(
          -- Reset
          rst           => wrRst,
@@ -172,7 +175,7 @@ begin
    U_rdRst : entity surf.RstSync
       generic map (
          TPD_G           => TPD_G,
-         IN_POLARITY_G   => RST_POLARITY_G,
+         RST_POLARITY_G  => RST_POLARITY_G,
          RELEASE_DELAY_G => SYNC_STAGES_G)
       port map (
          clk      => rd_clk,
@@ -182,6 +185,7 @@ begin
    U_wrIndex : entity surf.SynchronizerVector
       generic map (
          TPD_G       => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G,
          RST_ASYNC_G => RST_ASYNC_G,
          STAGES_G    => SYNC_STAGES_G,
          WIDTH_G     => ADDR_WIDTH_G,
@@ -195,6 +199,7 @@ begin
    U_wrRdy : entity surf.Synchronizer
       generic map (
          TPD_G       => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G,
          RST_ASYNC_G => RST_ASYNC_G,
          STAGES_G    => SYNC_STAGES_G,
          INIT_G      => SYNC_INIT_C)
@@ -207,6 +212,7 @@ begin
    U_RD_FSM : entity surf.FifoRdFsm
       generic map(
          TPD_G         => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G,
          RST_ASYNC_G   => RST_ASYNC_G,
          FIFO_ASYNC_G  => true,         -- ASYNC FIFO
          MEMORY_TYPE_G => MEMORY_TYPE_G,
@@ -245,6 +251,7 @@ begin
       U_RAM : entity surf.SimpleDualPortRam
          generic map(
             TPD_G         => TPD_G,
+            RST_POLARITY_G => RST_POLARITY_G,
             DOB_REG_G     => ite(MEMORY_TYPE_G /= "distributed", FWFT_EN_G, false),
             MEMORY_TYPE_G => MEMORY_TYPE_G,
             DATA_WIDTH_G  => DATA_WIDTH_G,
@@ -257,7 +264,7 @@ begin
             dina   => dina,
             -- Port B
             clkb   => rd_clk,
-            rstb   => '0',  -- Cadence Genus doesn't support not(RST_POLARITY_G) on port's initial value : Could not resolve complex expression. [CDFG-200] [elaborate]
+            rstb   => not RST_POLARITY_G,
             addrb  => addrb,
             doutb  => doutb,
             enb    => enb,
@@ -269,6 +276,7 @@ begin
       U_Pipeline : entity surf.FifoOutputPipeline
          generic map (
             TPD_G         => TPD_G,
+            RST_POLARITY_G => RST_POLARITY_G,
             RST_ASYNC_G   => RST_ASYNC_G,
             DATA_WIDTH_G  => DATA_WIDTH_G,
             PIPE_STAGES_G => PIPE_STAGES_G)

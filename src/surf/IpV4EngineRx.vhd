@@ -1,3 +1,4 @@
+
 -------------------------------------------------------------------------------
 -- Company    : SLAC National Accelerator Laboratory
 -------------------------------------------------------------------------------
@@ -27,6 +28,7 @@ use surf.EthMacPkg.all;
 entity IpV4EngineRx is
    generic (
       TPD_G            : time      := 1 ns;
+      RST_POLARITY_G   : std_logic := '1';
       SIM_ERROR_HALT_G : boolean   := false;
       PROTOCOL_SIZE_G  : positive  := 1;
       PROTOCOL_G       : Slv8Array := (0 => UDP_C));
@@ -90,9 +92,10 @@ begin
 
    U_Mux : entity surf.AxiStreamMux
       generic map (
-         TPD_G         => TPD_G,
-         PIPE_STAGES_G => 0,
-         NUM_SLAVES_G  => 2)
+         TPD_G          => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G,
+         PIPE_STAGES_G  => 0,
+         NUM_SLAVES_G   => 2)
       port map (
          -- Clock and reset
          axisClk         => clk,
@@ -286,7 +289,7 @@ begin
       rxSlave <= v.rxSlave;
 
       -- Reset
-      if (rst = '1') then
+      if (rst = RST_POLARITY_G) then
          v := REG_INIT_C;
       end if;
 
@@ -304,9 +307,10 @@ begin
 
    U_AxisMux : entity surf.AxiStreamDeMux
       generic map (
-         TPD_G         => TPD_G,
-         PIPE_STAGES_G => 1,
-         NUM_MASTERS_G => PROTOCOL_SIZE_G)
+         TPD_G          => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G,
+         PIPE_STAGES_G  => 1,
+         NUM_MASTERS_G  => PROTOCOL_SIZE_G)
       port map (
          -- Clock and reset
          axisClk      => clk,

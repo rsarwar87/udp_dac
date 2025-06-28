@@ -27,9 +27,10 @@ use surf.EthMacPkg.all;
 
 entity IgmpV2Engine is
    generic (
-      TPD_G         : time     := 1 ns;
-      IGMP_GRP_SIZE : positive := 1;
-      CLK_FREQ_G    : real     := 156.25E+06);  -- In units of Hz
+      TPD_G          : time     := 1 ns;
+      RST_POLARITY_G : std_logic := '1';
+      IGMP_GRP_SIZE  : positive := 1;
+      CLK_FREQ_G     : real     := 156.25E+06);  -- In units of Hz
    port (
       -- Local Configurations
       localIp      : in  slv(31 downto 0);      --  big-Endian configuration
@@ -266,7 +267,7 @@ begin
       obIgmpMaster <= r.obIgmpMaster;
 
       -- Reset
-      if (rst = '1') then
+      if (rst = RST_POLARITY_G) then
          v := REG_INIT_C;
       end if;
 

@@ -30,6 +30,7 @@ entity UdpEngineTx is
       -- Simulation Generics
       TPD_G          : time          := 1 ns;
       -- UDP General Generic
+      RST_POLARITY_G : std_logic     := '1';
       SIZE_G         : positive      := 1;
       TX_FLOW_CTRL_G : boolean       := true;  -- True: Blow off the UDP TX data if link down, False: Backpressure until TX link is up
       IS_CLIENT_G    : boolean       := false;
@@ -447,7 +448,7 @@ begin
       arpTabPos   <= arpPosV;
 
       -- Reset
-      if (rst = '1') then
+      if (rst = RST_POLARITY_G) then
          v := REG_INIT_C;
       end if;
 
@@ -466,6 +467,7 @@ begin
    U_TxPipeline : entity surf.AxiStreamPipeline
       generic map (
          TPD_G         => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G,
          PIPE_STAGES_G => 1)
       port map (
          axisClk     => clk,

@@ -365,7 +365,7 @@ begin
       -- Core clock
       userClk      => clk125,
       core_clk     => clk125,
-      core_aresetn => rst150_n,
+      core_rst     => rst150_n,
 
       -- Static configuration
       local_mac => local_mac,

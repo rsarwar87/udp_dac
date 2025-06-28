@@ -26,6 +26,7 @@ use surf.EthMacPkg.all;
 entity EthMacRxBypass is
    generic (
       TPD_G          : time             := 1 ns;
+      RST_POLARITY_G : sl               := '1';
       BYP_EN_G       : boolean          := false;
       BYP_ETH_TYPE_G : slv(15 downto 0) := x"0000");
    port (
@@ -125,7 +126,7 @@ begin
          end case;
 
          -- Reset
-         if ethRst = '1' then
+         if ethRst = RST_POLARITY_G then
             v := REG_INIT_C;
          end if;
 

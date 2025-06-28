@@ -25,7 +25,8 @@ use surf.EthMacPkg.all;
 
 entity IpV4EngineDeMux is
    generic (
-      TPD_G : time := 1 ns);
+      TPD_G          : time := 1 ns;
+      RST_POLARITY_G : std_logic := '1');
    port (
       -- Local Configurations
       localMac     : in  slv(47 downto 0);  --  big-Endian configuration
@@ -123,7 +124,7 @@ begin
       obMacSlave <= v.obMacSlave;
 
       -- Reset
-      if (rst = '1') then
+      if (rst = RST_POLARITY_G) then
          v := REG_INIT_C;
       end if;
 

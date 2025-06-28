@@ -29,6 +29,7 @@ entity UdpEngineRx is
       -- Simulation Generics
       TPD_G          : time          := 1 ns;
       -- UDP General Generic
+      RST_POLARITY_G : std_logic     := '1';
       DHCP_G         : boolean       := false;
       IGMP_G         : boolean       := false;
       IGMP_GRP_SIZE  : positive      := 1;
@@ -140,6 +141,7 @@ begin
    U_RxPipeline : entity surf.AxiStreamPipeline
       generic map (
          TPD_G         => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G,
          PIPE_STAGES_G => 0)
       port map (
          axisClk     => clk,
@@ -491,7 +493,7 @@ begin
       rxSlave <= v.rxSlave;
 
       -- Reset
-      if (rst = '1') then
+      if (rst = RST_POLARITY_G) then
          v := REG_INIT_C;
       end if;
 
@@ -517,6 +519,7 @@ begin
    U_Servers : entity surf.AxiStreamDeMux
       generic map (
          TPD_G         => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G,
          PIPE_STAGES_G => 1,
          NUM_MASTERS_G => SERVER_SIZE_G)
       port map (
@@ -533,6 +536,7 @@ begin
    U_Clients : entity surf.AxiStreamDeMux
       generic map (
          TPD_G         => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G,
          PIPE_STAGES_G => 1,
          NUM_MASTERS_G => CLIENT_SIZE_G)
       port map (
@@ -549,6 +553,7 @@ begin
    U_Dhcp : entity surf.AxiStreamPipeline
       generic map (
          TPD_G         => TPD_G,
+         RST_POLARITY_G => RST_POLARITY_G,
          PIPE_STAGES_G => 0)
       port map (
          axisClk     => clk,
