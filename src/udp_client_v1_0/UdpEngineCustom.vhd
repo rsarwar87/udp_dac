@@ -25,6 +25,7 @@ entity UdpEngineCustom is
     -- Simulation Generics
     TPD_G : time := 1 ns;
     -- UDP Server Generics
+    RST_POLARITY_G : std_logic     := '1'; --=> RST_POLARITY_G,
     SERVER_EN_G    : boolean       := true;
     SERVER_SIZE_G  : positive      := 1;
     SERVER_PORTS_G : PositiveArray := (0 => 8192);
@@ -119,6 +120,7 @@ begin
   U_UdpEngineRx : entity surf.UdpEngineRx
     generic map(
       TPD_G          => TPD_G,
+      RST_POLARITY_G => RST_POLARITY_G,
       DHCP_G         => DHCP_G,
       IGMP_G         => IGMP_G,
       IGMP_GRP_SIZE  => IGMP_GRP_SIZE,
@@ -160,6 +162,7 @@ begin
     U_UdpEngineDhcp : entity surf.UdpEngineDhcp
       generic map(
         -- Simulation Generics
+        RST_POLARITY_G => RST_POLARITY_G,
         TPD_G => TPD_G,
         -- UDP ARP/DHCP Generics
         CLK_FREQ_G     => CLK_FREQ_G,
@@ -195,6 +198,7 @@ begin
     U_UdpEngineTx : entity surf.UdpEngineTx
       generic map(
         TPD_G          => TPD_G,
+        RST_POLARITY_G => RST_POLARITY_G,
         SIZE_G         => SERVER_SIZE_G,
         TX_FLOW_CTRL_G => TX_FLOW_CTRL_G,
         PORT_G         => SERVER_PORTS_G)
@@ -226,6 +230,7 @@ begin
       ArpIpTable_1 : entity surf.ArpIpTable
         generic map(
           TPD_G          => TPD_G,
+          RST_POLARITY_G => RST_POLARITY_G,
           CLK_FREQ_G     => CLK_FREQ_G,
           COMM_TIMEOUT_G => COMM_TIMEOUT_G,
           ENTRIES_G      => ARP_TAB_ENTRIES_G)
@@ -253,6 +258,7 @@ begin
     U_UdpEngineArp : entity surf.UdpEngineArp
       generic map(
         TPD_G          => TPD_G,
+        RST_POLARITY_G => RST_POLARITY_G,
         CLIENT_SIZE_G  => CLIENT_SIZE_G,
         CLK_FREQ_G     => CLK_FREQ_G,
         COMM_TIMEOUT_G => COMM_TIMEOUT_G)
@@ -283,6 +289,7 @@ begin
     U_UdpEngineTx : entity surf.UdpEngineTx
       generic map(
         TPD_G          => TPD_G,
+        RST_POLARITY_G => RST_POLARITY_G,
         SIZE_G         => CLIENT_SIZE_G,
         TX_FLOW_CTRL_G => TX_FLOW_CTRL_G,
         IS_CLIENT_G    => true,
@@ -315,6 +322,7 @@ begin
     U_AxiStreamMux : entity surf.AxiStreamMux
       generic map(
         TPD_G        => TPD_G,
+        RST_POLARITY_G => RST_POLARITY_G,
         NUM_SLAVES_G => 2)
       port map
       (

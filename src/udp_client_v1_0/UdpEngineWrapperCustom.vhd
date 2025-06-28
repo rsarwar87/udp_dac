@@ -29,6 +29,7 @@ entity UdpEngineWrapperCustom is
     -- Simulation Generics
     TPD_G : time := 1 ns;
     -- UDP Server Generics
+    RST_POLARITY_G      : std_logic             := '1';
     SERVER_EN_G    : boolean       := true;
     SERVER_SIZE_G  : positive      := 1;
     SERVER_PORTS_G : PositiveArray := (0 => 8192);
@@ -131,6 +132,7 @@ begin
   IpV4Engine_Inst : entity surf.IpV4Engine
     generic map(
       TPD_G           => TPD_G,
+         RST_POLARITY_G  => RST_POLARITY_G,
       PROTOCOL_SIZE_G => 1,
       PROTOCOL_G => (0 => UDP_C),
       CLIENT_SIZE_G   => CLIENT_SIZE_G,
@@ -169,6 +171,7 @@ begin
     generic map(
       -- Simulation Generics
       TPD_G         => TPD_G,
+         RST_POLARITY_G  => RST_POLARITY_G,
       IGMP_G        => IGMP_G,
       IGMP_GRP_SIZE => IGMP_GRP_SIZE,
       -- UDP Server Generics
@@ -270,7 +273,7 @@ begin
     softMac        <= r.softMac;
 
     -- Synchronous Reset
-    if (rst = '1') then
+      if (rst = RST_POLARITY_G) then
       v := REG_INIT_C;
     end if;
 

@@ -170,9 +170,9 @@ architecture rtl of Mars_AX3_PM3 is
   signal s_mac_rx_tready : std_logic;
   -- Static configuration (dma clock domain)
   signal local_mac     : std_logic_vector(47 downto 0) := x"ccfea9c5c001";
-  signal local_ip      : std_logic_vector(31 downto 0) := x"0a000001";
+  signal local_ip      : std_logic_vector(31 downto 0) := x"0af0e501";
   signal local_mac_out : std_logic_vector(47 downto 0) := x"ccfea9c5c001";
-  signal local_ip_out  : std_logic_vector(31 downto 0) := x"0a000001";
+  signal local_ip_out  : std_logic_vector(31 downto 0) := x"0af0e502";
 
   signal remote_port          : std_logic_vector(15 downto 0) := x"cc01";
   signal remote_ip            : std_logic_vector(31 downto 0) := x"abbc0011";
@@ -198,6 +198,21 @@ architecture rtl of Mars_AX3_PM3 is
   attribute MARK_DEBUG of link_status,  clock_speed,  duplex_status  : signal is "TRUE";
   attribute IODELAY_GROUP                                            : string;
   attribute IODELAY_GROUP of IDELAYCTRL_inst                         : label is "eth_delay";
+
+  attribute MARK_DEBUG of m_mac_tx_tdata  : signal is "TRUE";
+  attribute MARK_DEBUG of m_mac_tx_tready  : signal is "TRUE";
+  attribute MARK_DEBUG of m_mac_tx_tvalid  : signal is "TRUE";
+
+  attribute MARK_DEBUG of s_mac_rx_tdata   : signal is "TRUE"; 
+  attribute MARK_DEBUG of s_mac_rx_tready  : signal is "TRUE";
+  attribute MARK_DEBUG of s_mac_rx_tvalid  : signal is "TRUE";
+
+  attribute MARK_DEBUG of gmii_rxd   : signal is "True"; -- std_logic_vector(7 downto 0);
+  attribute MARK_DEBUG of gmii_rx_dv : signal is "True"; -- std_logic;
+  attribute MARK_DEBUG of gmii_rx_er : signal is "True"; -- std_logic;
+  attribute MARK_DEBUG of gmii_txd   : signal is "True"; -- std_logic_vector(7 downto 0);
+  attribute MARK_DEBUG of gmii_tx_en : signal is "True"; -- std_logic;
+  attribute MARK_DEBUG of gmii_tx_er : signal is "True"; -- std_logic;
 
 begin
     mdio_MDIO_iobuf: component IOBUF
@@ -226,8 +241,8 @@ begin
 
   mdio_wrapper_inst: entity work.mdio_wrapper
    port map(
-      clk => clk125,
-      reset_n => rst150_n,
+      clk => clk2,
+      reset_n => locked,
       MDIO_Clk => clk1,
       MDIO_PHY_AD => "00011",
       PHY_MDIO_I => MDIO_mdio_i,
@@ -267,8 +282,8 @@ begin
     (
       clk             => clk25,
       eth_clk         => clk125,
-      rst_n           => rst150_n,
-      eth_rst_n       => rst25_n,
+      rst_n           => rst25_n,
+      eth_rst_n       => rst150_n,
       s_udp_rx_tdata  => m_server_rx_tdata(15 downto 0),
       s_udp_rx_tkeep  => m_server_rx_tkeep(1 downto 0),
       s_udp_rx_tlast  => m_server_rx_tlast,
@@ -287,6 +302,7 @@ begin
   udp : entity work.udp_module
     generic map(
       SIMULATION_G               => False,
+      RST_POLARITY_G => '0',
       USE_STATIC_REMOTE_CONFIG_G => true,
       USE_STATIC_LOCAL_CONFIG_G  => true,
 
@@ -351,8 +367,10 @@ begin
       axi_rst       => rst150_n
     );
   gth_resetdone <= locked;
+  gth_status_vector(1) <= link_status;
   mac : entity work.ethernet_mac
     generic map(
+      RST_POLARITY_G => '0',
       IS_10G        => false,
       SIMULATION_G  => false,
       DEBUG_G       => "false",
@@ -506,7 +524,7 @@ begin
     CLKOUT4_CASCADE => FALSE, -- Cascade CLKOUT4 counter with CLKOUT6 (FALSE, TRUE)
     DIVCLK_DIVIDE   => 1, -- Master division value (1-106)
     REF_JITTER1     => 0.0, -- Reference input jitter in UI (0.000-0.999).
-    STARTUP_WAIT    => FALSE -- Delays DONE until MMCM is locked (FALSE, TRUE)
+    STARTUP_WAIT    => TRUE -- Delays DONE until MMCM is locked (FALSE, TRUE)
   )
   port map
   (

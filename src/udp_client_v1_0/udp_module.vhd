@@ -31,6 +31,7 @@ use surf.EthMacPkg.all;
 entity udp_module is
   generic (
     SIMULATION_G   : boolean  := false;
+    RST_POLARITY_G      : std_logic             := '1';
     SERVER_EN_G    : boolean  := true; --! enable server
     SERVER_PORTS_G : positive := 32101; --! server port, locked to only supports one port
     -- UDP Client Generics
@@ -226,6 +227,7 @@ begin
   --! init surf ip, wrapper to surf wrapper
   u_RTDI_SURF : entity work.UdpSurf
     generic map(
+    RST_POLARITY_G  => RST_POLARITY_G,
       TPD_G           => TPD_G,
       CLK_FREQUENCY_G => CLK_FREQUENCY_G,
       SIMULATION_G    => SIMULATION_G,
@@ -271,7 +273,7 @@ begin
       remoteMac  => remote_mac,
 
       axiClk => axi_clk,
-      axiRst => not axi_rst
+      axiRst => axi_rst
     );
 
   
@@ -279,6 +281,7 @@ begin
   SRXResize_inst : entity surf.AxiStreamResize
     generic map(
       MASTER_AXI_CONFIG_G => AXI_STREAM_SERVER_RX_C,
+      RST_POLARITY_G  => RST_POLARITY_G,
       SLAVE_AXI_CONFIG_G  => AXI_STREAM_CONFIG_INIT_C
     )
     port map
@@ -292,12 +295,13 @@ begin
       mAxisSlave  => re_serverRxAxisSlave,
 
       axisClk => axi_clk,
-      axisRst => not axi_rst
+      axisRst => axi_rst
     );
   --! Server TX axis stream resize
   STXResize_inst : entity surf.AxiStreamResize
     generic map(
       MASTER_AXI_CONFIG_G => AXI_STREAM_CONFIG_INIT_C,
+      RST_POLARITY_G  => RST_POLARITY_G,
       SLAVE_AXI_CONFIG_G  => AXI_STREAM_SERVER_TX_C
     )
     port map
@@ -311,12 +315,13 @@ begin
       mAxisSlave  => serverTxAxisSlave,
 
       axisClk => axi_clk,
-      axisRst => not axi_rst
+      axisRst => axi_rst
     );
   --! Client TX axis stream resize
   CRXResize_inst : entity surf.AxiStreamResize
     generic map(
       MASTER_AXI_CONFIG_G => AXI_STREAM_CLIENT_RX_C,
+      RST_POLARITY_G  => RST_POLARITY_G,
       SLAVE_AXI_CONFIG_G  => AXI_STREAM_CONFIG_INIT_C
     )
     port map
@@ -330,12 +335,13 @@ begin
       mAxisSlave  => re_clientRxAxisSlave,
 
       axisClk => axi_clk,
-      axisRst => not axi_rst
+      axisRst => axi_rst
     );
   --! Client RX axis stream resize
   CTXResize_inst : entity surf.AxiStreamResize
     generic map(
       MASTER_AXI_CONFIG_G => AXI_STREAM_CONFIG_INIT_C,
+      RST_POLARITY_G  => RST_POLARITY_G,
       SLAVE_AXI_CONFIG_G  => AXI_STREAM_CLIENT_TX_C
     )
     port map
@@ -349,7 +355,7 @@ begin
       mAxisSlave  => clientTxAxisSlave,
 
       axisClk => axi_clk,
-      axisRst => not axi_rst
+      axisRst => axi_rst
     );
   -- Wire Surf axi-lite and axi-stream records to individual 
   -- APP <-> RTDI --

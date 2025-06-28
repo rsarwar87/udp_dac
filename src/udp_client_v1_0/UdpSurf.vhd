@@ -32,6 +32,7 @@ entity UdpSurf is
   generic (
     TPD_G           : time     := 1 ns;
     CLK_FREQUENCY_G : real     := 125000000.0;
+    RST_POLARITY_G      : std_logic             := '1';
     SIMULATION_G    : boolean  := false;
     SERVER_EN_G     : boolean  := true;
     SERVER_PORTS_G  : positive := 32101;
@@ -101,6 +102,7 @@ begin
 
       -- UDP Server Generics
       SERVER_EN_G   => SERVER_EN_G,
+      RST_POLARITY_G  => RST_POLARITY_G,
       SERVER_SIZE_G => 1,
       SERVER_PORTS_G => (0 => SERVER_PORTS_G),
 
