@@ -31,6 +31,14 @@ architecture rtl of mdio_wrapper is
   -- The data read from MDIO
 
   type T_MDIO_STATE is (
+    mdio_state_winit, --! init state
+    mdio_state_wmdd, --! init state
+    mdio_state_wadr, --! init state
+    mdio_state_wmdd2, --! init state
+    mdio_state_wdctrl, --! init state
+    mdio_state_wdtx, --! init state
+    mdio_state_wdrx, --! init state
+    mdio_state_wdclk, --! init state
     mdio_state_busy, --! init state
     mdio_state_init, --! init state
     mdio_state_basic_ctrl, --! idling state
@@ -64,9 +72,9 @@ architecture rtl of mdio_wrapper is
     mdio_state_selr, --! write state
     mdio_state_datar --! write state
   );
-  signal mdio_state : T_MDIO_STATE := mdio_state_init;
-  signal prev_state : T_MDIO_STATE := mdio_state_init;
-  signal next_state : T_MDIO_STATE := mdio_state_init;
+  signal mdio_state : T_MDIO_STATE := mdio_state_winit;
+  signal prev_state : T_MDIO_STATE := mdio_state_winit;
+  signal next_state : T_MDIO_STATE := mdio_state_winit;
   signal cnt        : integer      := 0;
 
   signal mdio_reg_ctrl  : std_logic_vector(15 downto 0) := (others => '0');
@@ -123,11 +131,11 @@ begin
   proc : process (clk, reset_n)
   begin
     if (reset_n = '0') then
-      mdio_state          <= mdio_state_init;
+      mdio_state          <= mdio_state_winit;
       cnt                 <= 0;
       mdio_trigger        <= '0';
-      prev_state          <= mdio_state_init;
-      next_state          <= mdio_state_init;
+      prev_state          <= mdio_state_winit;
+      next_state          <= mdio_state_winit;
       mdio_wr_data        <= (others => '0');
       mdio_rd_data_buffer <= (others => '0');
       mdio_addr           <= (others => '0');
@@ -663,6 +671,138 @@ begin
             mdio_state   <= mdio_state_busy;
             next_state   <= mdio_state_cskew;
           end if;
+          
+        when mdio_state_winit =>
+          cnt <= cnt + 1;
+          if cnt = 10000 then
+            cnt        <= 0;
+            mdio_state <= mdio_state_wmdd;
+          end if;
+        
+        when mdio_state_wmdd =>
+          if prev_state = mdio_state_busy then
+            cnt        <= 0;
+            mdio_state <= mdio_state_wadr;
+          else
+            cnt <= cnt + 1;
+          end if;
+          if cnt = 1000 then
+            cnt          <= 999999;
+            addr(4)      <= '0';
+            mdio_addr    <= x"D";
+            mdio_wr_data <= x"0002";
+            mdio_trigger <= '1';
+            mdio_read    <= '0';
+            mdio_state   <= mdio_state_busy;
+            next_state   <= mdio_state_wmdd;
+          end if;
+        when mdio_state_wadr =>
+          if prev_state = mdio_state_busy then
+            cnt        <= 0;
+            mdio_state <= mdio_state_wmdd2;
+          else
+            cnt <= cnt + 1;
+          end if;
+          if cnt = 1000 then
+            cnt          <= 999999;
+            addr(4)      <= '0';
+            mdio_addr    <= x"E";
+            mdio_wr_data <= x"0004";
+            mdio_trigger <= '1';
+            mdio_read    <= '0';
+            mdio_state   <= mdio_state_busy;
+            next_state   <= mdio_state_wadr;
+          end if;
+        when mdio_state_wmdd2 =>
+          if prev_state = mdio_state_busy then
+            cnt        <= 0;
+            mdio_state <= mdio_state_wdctrl;
+          else
+            cnt <= cnt + 1;
+          end if;
+          if cnt = 1000 then
+            cnt          <= 999999;
+            addr(4)      <= '0';
+            mdio_addr    <= x"D";
+            mdio_wr_data <= x"8002";
+            mdio_trigger <= '1';
+            mdio_read    <= '0';
+            mdio_state   <= mdio_state_busy;
+            next_state   <= mdio_state_wmdd2;
+          end if;
+
+          
+        when mdio_state_wdctrl =>
+          if prev_state = mdio_state_busy then
+            cnt        <= 0;
+            mdio_state <= mdio_state_wdrx;
+          else
+            cnt <= cnt + 1;
+          end if;
+          if cnt = 1000 then
+            cnt          <= 999999;
+            addr(4)      <= '0';
+            mdio_addr    <= x"E";
+            mdio_wr_data <= x"0077";
+            mdio_trigger <= '1';
+            mdio_read    <= '0';
+            mdio_state   <= mdio_state_busy;
+            next_state   <= mdio_state_wdctrl;
+          end if;
+
+        when mdio_state_wdrx =>
+          if prev_state = mdio_state_busy then
+            cnt        <= 0;
+            mdio_state <= mdio_state_wdtx;
+          else
+            cnt <= cnt + 1;
+          end if;
+          if cnt = 1000 then
+            cnt          <= 999999;
+            addr(4)      <= '0';
+            mdio_addr    <= x"E";
+            mdio_wr_data <= x"7777";
+            mdio_trigger <= '1';
+            mdio_read    <= '0';
+            mdio_state   <= mdio_state_busy;
+            next_state   <= mdio_state_wdrx;
+          end if;
+
+        when mdio_state_wdtx =>
+          if prev_state = mdio_state_busy then
+            cnt        <= 0;
+            mdio_state <= mdio_state_wdclk;
+          else
+            cnt <= cnt + 1;
+          end if;
+          if cnt = 1000 then
+            cnt          <= 999999;
+            addr(4)      <= '0';
+            mdio_addr    <= x"E";
+            mdio_wr_data <= x"7777";
+            mdio_trigger <= '1';
+            mdio_read    <= '0';
+            mdio_state   <= mdio_state_busy;
+            next_state   <= mdio_state_wdtx;
+          end if;
+        when mdio_state_wdclk =>
+          if prev_state = mdio_state_busy then
+            cnt        <= 0;
+            mdio_state <= mdio_state_init;
+          else
+            cnt <= cnt + 1;
+          end if;
+          if cnt = 1000 then
+            cnt          <= 999999;
+            addr(4)      <= '0';
+            mdio_addr    <= x"E";
+            mdio_wr_data <= x"01ef";
+            mdio_trigger <= '1';
+            mdio_read    <= '0';
+            mdio_state   <= mdio_state_busy;
+            next_state   <= mdio_state_wdclk;
+          end if;
+
         when others =>
           mdio_state <= mdio_state_init;
 
