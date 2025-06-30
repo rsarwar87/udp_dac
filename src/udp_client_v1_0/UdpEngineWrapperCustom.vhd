@@ -33,6 +33,7 @@ entity UdpEngineWrapperCustom is
     SERVER_EN_G    : boolean       := true;
     SERVER_SIZE_G  : positive      := 1;
     SERVER_PORTS_G : PositiveArray := (0 => 8192);
+    SERVER_EXT_CONFIG_G : boolean       := false;
     -- UDP Client Generics
     CLIENT_EN_G         : boolean       := true;
     CLIENT_SIZE_G       : positive      := 1;
