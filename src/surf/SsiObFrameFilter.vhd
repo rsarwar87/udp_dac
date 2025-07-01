@@ -84,6 +84,8 @@ architecture rtl of SsiObFrameFilter is
    signal axisMaster : AxiStreamMasterType;
    signal axisSlave  : AxiStreamSlaveType;
 
+   attribute mark_debug                      : string;
+   attribute MARK_DEBUG of sTLastTUser, rin  : signal is "TRUE";
 begin
 
    assert (AXIS_CONFIG_G.TUSER_BITS_C >= 2)

@@ -86,6 +86,8 @@ architecture rtl of SsiIbFrameFilter is
    signal r   : RegType := REG_INIT_C;
    signal rin : RegType;
 
+   attribute mark_debug                  : string;
+   attribute MARK_DEBUG of  rin         : signal is "TRUE";
 begin
 
 --   assert (AXIS_CONFIG_G.TDEST_INTERLEAVE_C = false)
