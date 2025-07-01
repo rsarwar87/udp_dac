@@ -122,6 +122,8 @@ architecture rtl of SsiFifo is
    signal fifoFull : sl := '0';
    signal fifoRst  : sl := '0';
 
+   attribute mark_debug                  : string;
+   attribute MARK_DEBUG of fifoFull, fifoRst , rin  ,sAxisRst     : signal is "TRUE";
 begin
 
 --   assert (SLAVE_AXI_CONFIG_G.TDEST_INTERLEAVE_C = false)
@@ -258,15 +260,15 @@ begin
 
          -- Outputs
          if RST_POLARITY_G = '1' then
-            lockupRstEvent <= r.fifoRst;
             fifoRst        <= r.fifoRst or sAxisRst;
+            lockupRstEvent <= r.fifoRst;
          else
             lockupRstEvent <= not r.fifoRst;
-            fifoRst        <= not (r.fifoRst or sAxisRst);
+            fifoRst        <= (r.fifoRst and sAxisRst);
          end if;
 
          -- Synchronous Reset
-         if (RST_ASYNC_G = false and sAxisRst = '1') then
+         if (RST_ASYNC_G = false and sAxisRst = RST_POLARITY_G) then
             v := REG_INIT_C;
          end if;
 
@@ -277,7 +279,7 @@ begin
 
       seq : process (sAxisClk, sAxisRst) is
       begin
-         if (RST_ASYNC_G) and (sAxisRst = '1') then
+         if (RST_ASYNC_G) and (sAxisRst = RST_POLARITY_G) then
             r <= REG_INIT_C after TPD_G;
          elsif rising_edge(sAxisClk) then
             r <= rin after TPD_G;
