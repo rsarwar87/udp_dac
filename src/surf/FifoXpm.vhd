@@ -134,8 +134,30 @@ architecture mapping of FifoXpm is
    signal prog_empty_xpm    : sl;
    signal almost_empty_xpm  : sl;
    signal empty_xpm         : sl;
+   signal wr_en_out   : sl;
+   signal rd_en_out   : sl;
+   signal wr_rst_done   : sl;
+   signal rd_rst_done   : sl;
+   signal ready         : sl;
 
 begin
+--reset <= rst when(RST_POLARITY_G = '1') else not(rst);
+fifo_rst: entity surf.fifo_reset_fsm
+  generic map (
+    RESET_CYCLES   => 16, -- Number of cycles to hold fifo_rst asserted
+    RESET_POLARITY => RST_POLARITY_G -- true for active-high reset, false for active-low reset
+  )
+  port map (
+    clk           => wr_clk,
+    rst           => rst, 
+    fifo_rst      => reset, 
+    wr_en         => wr_en, 
+    rd_en         => rd_en,
+    wr_en_out     => wr_en_out,
+    rd_en_out     => rd_en_out,
+    fifo_rst_done => (wr_rst_done and rd_rst_done),
+    fifo_ready    => ready
+  );
 
    GEN_ASYNC : if (GEN_SYNC_FIFO_G = false) generate
       U_FIFO : xpm_fifo_async
@@ -165,7 +187,7 @@ begin
             din           => din,
             full          => full_xpm,
             overflow      => overflow_xpm,
-            wr_rst_busy   => open,
+            wr_rst_busy   => wr_rst_done,
             prog_full     => prog_full_xpm,
             wr_data_count => wr_data_count_xpm,
             almost_full   => almost_full_xpm,
@@ -175,7 +197,7 @@ begin
             dout          => dout_xpm,
             empty         => empty_xpm,
             underflow     => underflow_xpm,
-            rd_rst_busy   => open,
+            rd_rst_busy   => rd_rst_done,
             prog_empty    => prog_empty_xpm,
             rd_data_count => rd_data_count_xpm,
             almost_empty  => almost_empty_xpm,
@@ -211,7 +233,7 @@ begin
             din           => din,
             full          => full_xpm,
             overflow      => overflow_xpm,
-            wr_rst_busy   => open,
+            wr_rst_busy   => wr_rst_done,
             prog_full     => prog_full_xpm,
             wr_data_count => wr_data_count_xpm,
             almost_full   => almost_full_xpm,
@@ -220,7 +242,7 @@ begin
             dout          => dout_xpm,
             empty         => empty_xpm,
             underflow     => underflow_xpm,
-            rd_rst_busy   => open,
+            rd_rst_busy   => rd_rst_done,
             prog_empty    => prog_empty_xpm,
             rd_data_count => rd_data_count_xpm,
             almost_empty  => almost_empty_xpm,
@@ -233,7 +255,6 @@ begin
 
    end generate;
 
-   reset <= rst when(RST_POLARITY_G = '1') else not(rst);
 
    process(rd_data_count_xpm, wr_data_count_xpm)
    begin
