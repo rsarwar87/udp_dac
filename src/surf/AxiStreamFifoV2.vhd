@@ -143,7 +143,7 @@ architecture rtl of AxiStreamFifoV2 is
    signal fifoDin         : slv(FIFO_BITS_C-1 downto 0);
    signal fifoWrite       : sl;
    signal fifoWriteLast   : sl;
-   signal fifoWriteUser   : slv(maximum(FIFO_USER_BITS_C-1, 0) downto 0);
+   signal fifoWriteUser   : slv(maximum(FIFO_USER_BITS_C-1, 0) downto 0) := (others => '0');
    signal fifoWrCount     : slv(FIFO_ADDR_WIDTH_G-1 downto 0);
    signal fifoRdCount     : slv(FIFO_ADDR_WIDTH_G-1 downto 0);
    signal fifoAFull       : sl;
@@ -171,6 +171,9 @@ architecture rtl of AxiStreamFifoV2 is
    ---------------
    signal axisMaster : AxiStreamMasterType;
    signal axisSlave  : AxiStreamSlaveType;
+   attribute mark_debug                  : string;
+  attribute MARK_DEBUG of sideBand, fifoWriteUser , fifoWriteLast, fifoReadLast , fifoWriteMaster, fifoReadUser, fifoReady, fifoAFull       : signal is "TRUE";
+  attribute MARK_DEBUG of fifoWrite, fifoWrCount , sAxisCtrl, fifoPFull , fifoFull, fifoRead, fifoRdCount, fifoValidInt,  fifoPauseThresh     : signal is "TRUE";
 
 begin
 
@@ -204,7 +207,8 @@ begin
    -------------------------
 
    -- Pause generation
-   process (fifoPFullVec, sAxisClk, sAxisRst, fifoWrCount, fifoPauseThresh) is
+   process (fifoPFullVec, fifoPauseThresh, fifoWrCount, sAxisClk, sAxisRst) is
+   --process (fifoPFullVec, sAxisClk, sAxisRst, fifoWrCount, fifoPauseThresh) is
    begin
       if FIFO_FIXED_THRESH_G then
          sAxisCtrl.pause <= fifoPFullVec(CASCADE_PAUSE_SEL_G) after TPD_G;
@@ -301,13 +305,15 @@ begin
 
       U_PreFillMode : if ((VALID_BURST_MODE_G = false) or (VALID_THOLD_G = 0)) generate
 
-         process (mAxisClk, mAxisRst, fifoReadLast, fifoValidInt) is
+         process (fifoReadLast, fifoValidInt, mAxisClk, mAxisRst) is
+         --process (mAxisClk, mAxisRst, fifoReadLast, fifoValidInt) is
          begin
             if (RST_ASYNC_G) and (mAxisRst = RST_POLARITY_G or fifoReadLast = '1' or fifoValidInt = '0') then
                fifoInFrame <= '0' after TPD_G;
 
             elsif (rising_edge(mAxisClk)) then
 
+               sideBand(0) <= resize(fifoReadUser, 8);  -- mTLastTUser
                -- Stop output if fifo valid goes away, wait until another block is ready
                if (RST_ASYNC_G = false) and (mAxisRst = RST_POLARITY_G or fifoReadLast = '1' or fifoValidInt = '0') then
                   fifoInFrame <= '0' after TPD_G;
@@ -315,10 +321,12 @@ begin
                -- Start output when a block or end of frame is available
                elsif fifoValidLast = '1' or (VALID_THOLD_G /= 0 and fifoRdCount >= VALID_THOLD_G) then
                   fifoInFrame <= '1' after TPD_G;
+                  sideBand(0) <= resize("0", 8);  -- mTLastTUser
 
                -- Prevent the FIFO from locking up when frame deeper than what the U_Fifo can hold
                elsif (fifoAFull = '1') then
                   fifoInFrame <= '1' after TPD_G;
+                  sideBand(0) <= resize("0", 8);  -- mTLastTUser
                end if;
 
             end if;
@@ -377,10 +385,10 @@ begin
       fifoValidLast <= '0';
       fifoInFrame   <= '0';
       fifoReadUser  <= (others => '0');
+      sideBand(0) <= (others => '0');  -- mTLastTUser
       fifoValid     <= fifoValidInt;
    end generate;
 
-   sideBand(0) <= resize(fifoReadUser, 8);  -- mTLastTUser
 
    -- Map output Signals
    fifoReadMaster <= toAxiStreamMaster (fifoDout, fifoValid, FIFO_CONFIG_C);
