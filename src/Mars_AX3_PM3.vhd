@@ -152,6 +152,7 @@ architecture rtl of Mars_AX3_PM3 is
   signal send_dac   : std_logic_vector(3 downto 0);
   signal send_trig  : std_logic;
   signal send_trig2 : std_logic;
+  signal send_trig3 : std_logic;
   signal ack        : std_logic;
 
   -- MAC AXI tream Interface
@@ -643,11 +644,13 @@ begin
     process (clkrx)
     begin
       if rising_edge(clkrx) then
-        if send_trig2 = '1' then
+        send_trig3 <= send_trig2;
+        if send_trig2 = '1' or send_trig3 = '1' then
           s_client_tx_tdata  <= x"AA" & ADDRESS & dac_data(0) & dac_data(1) & dac_data(2) & dac_data(3);
           s_client_tx_tuser  <= (others => '0');
+          s_client_tx_tuser(1)  <= not send_trig3;
           s_client_tx_tkeep  <= (others => '1');
-          s_client_tx_tlast  <= '1';
+          s_client_tx_tlast  <= send_trig3;
           s_client_tx_tvalid <= '1';
         else
           s_client_tx_tdata  <= (others => '0');
