@@ -129,6 +129,10 @@ architecture rtl of ethernet_mac is
   signal coreRxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
   signal coreTxAxisMaster : AxiStreamMasterType; -- received data
   signal coreTxAxisSlave  : AxiStreamSlaveType; -- AXI-Stream ready
+  attribute mark_debug                  : string;
+  attribute MARK_DEBUG of coreRxAxisMaster, coreRxAxisSlave            : signal is "TRUE";
+  attribute MARK_DEBUG of ethStatus, coreTxAxisMaster, coreTxAxisSlave : signal is "TRUE";
+
   ---------------------------------------------------------------------------------------------------
 begin
 

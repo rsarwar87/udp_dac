@@ -97,7 +97,8 @@ architecture rtl of EthMacRxImportGmii is
    signal crcIn     : slv(31 downto 0);
    signal macMaster : AxiStreamMasterType;
    signal crcRstLocal : sl;
-
+   attribute mark_debug                  : string;
+   attribute MARK_DEBUG of rin           : signal is "TRUE";
 --   attribute dont_touch              : string;
 --   attribute dont_touch of r         : signal is "TRUE";
 --   attribute dont_touch of crcIn     : signal is "TRUE";
