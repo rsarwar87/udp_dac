@@ -263,7 +263,7 @@ begin
     axiSlaveRegisterR(regCon, x"FF8", 0, localMac);
 
     v.broadcastIp             := dhcpIp;
-    v.broadcastIp(7 downto 0) := x"ff";
+    v.broadcastIp(31 downto 24) := x"ff";
     -- Closeout the transaction
     axiSlaveDefault(regCon, v.axilWriteSlave, v.axilReadSlave, AXI_RESP_DECERR_C);
 

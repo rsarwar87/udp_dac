@@ -192,7 +192,7 @@ architecture wrapper of udp_module is
   TDATA_BYTES_C => SERVER_TX_WIDTH_BYTES,
   TDEST_BITS_C  => 4,
   TID_BITS_C    => 0,
-  TKEEP_MODE_C  => TKEEP_NORMAL_C,
+  TKEEP_MODE_C  => TKEEP_COMP_C,
   TUSER_BITS_C  => 4,
   TUSER_MODE_C  => TUSER_NORMAL_C);
   constant AXI_STREAM_SERVER_RX_C : AxiStreamConfigType := (
@@ -201,7 +201,7 @@ architecture wrapper of udp_module is
   TDATA_BYTES_C => SERVER_RX_WIDTH_BYTES,
   TDEST_BITS_C  => 4,
   TID_BITS_C    => 0,
-  TKEEP_MODE_C  => TKEEP_NORMAL_C,
+  TKEEP_MODE_C  => TKEEP_COMP_C,
   TUSER_BITS_C  => 4,
   TUSER_MODE_C  => TUSER_NORMAL_C);
   constant AXI_STREAM_CLIENT_RX_C : AxiStreamConfigType := (
@@ -210,7 +210,7 @@ architecture wrapper of udp_module is
   TDATA_BYTES_C => CLIENT_RX_WIDTH_BYTES,
   TDEST_BITS_C  => 4,
   TID_BITS_C    => 0,
-  TKEEP_MODE_C  => TKEEP_NORMAL_C,
+  TKEEP_MODE_C  => TKEEP_COMP_C,
   TUSER_BITS_C  => 4,
   TUSER_MODE_C  => TUSER_NORMAL_C);
   constant AXI_STREAM_CLIENT_TX_C : AxiStreamConfigType := (
@@ -219,7 +219,7 @@ architecture wrapper of udp_module is
   TDATA_BYTES_C => CLIENT_TX_WIDTH_BYTES,
   TDEST_BITS_C  => 4,
   TID_BITS_C    => 0,
-  TKEEP_MODE_C  => TKEEP_NORMAL_C,
+  TKEEP_MODE_C  => TKEEP_COMP_C,
   TUSER_BITS_C  => 4,
   TUSER_MODE_C  => TUSER_NORMAL_C);
 begin
@@ -340,9 +340,9 @@ begin
   --! Client RX axis stream resize
   CTXResize_inst : entity surf.AxiStreamResize
     generic map(
-      MASTER_AXI_CONFIG_G => AXI_STREAM_CONFIG_INIT_C,
+      MASTER_AXI_CONFIG_G => AXI_STREAM_CLIENT_TX_C,
       RST_POLARITY_G  => RST_POLARITY_G,
-      SLAVE_AXI_CONFIG_G  => AXI_STREAM_CLIENT_TX_C
+      SLAVE_AXI_CONFIG_G  => AXI_STREAM_CONFIG_INIT_C
     )
     port map
     (
