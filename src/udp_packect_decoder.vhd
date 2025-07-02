@@ -52,10 +52,11 @@ architecture rtl of udp_packect_decoder is
   signal counter_prev : std_logic_vector(31 downto 0) := (others => '0');
 
   signal send_dac : std_logic_vector(3 downto 0); --! buffers for trigger to update dac
-  signal fc, addr : integer := 0; -- counters for decoding packets
+  signal fc, addr, cnt : integer := 0; -- counters for decoding packets
 
   signal tdata         : std_logic_vector(15 downto 0) := (others => '0'); --! counter for self test 
   signal tlast, tvalid : std_logic; --! counter for self test 
+  signal ack_cdc, ack_buffer, updat_buffer : std_logic; --! counter for self test 
   type T_DECODER_STATE is (
     SEEKING,
     COLLATING
@@ -68,6 +69,7 @@ architecture rtl of udp_packect_decoder is
 begin
   --! decode data from udp packet. start frame is 0x1 and 0x78 (constant, and packet size),
   --! valid packect is only considered if the tlast comes when the frame was meant to come. 
+  ack <= ack_buffer;
   decoder : process (eth_clk, eth_rst_n)
     variable dac_data_tmp : t_vector := (others => (others => '0'));
 
@@ -79,6 +81,7 @@ begin
       pos             <= SEEKING;
       fc              <= 0;
       addr            <= 0;
+      ack_buffer  <= '0';
     elsif rising_edge(eth_clk) then
       tlast              <= s_udp_rx_tlast;
       tvalid             <= s_udp_rx_tvalid;
@@ -89,7 +92,7 @@ begin
       s_udp_rx_tready    <= '1';
       dac_data_buffer    <= dac_data_buffer;
       dac_data_tmp := dac_data_tmp;
-      ack  <= '0';
+      ack_buffer  <= '0';
       addr <= to_integer(unsigned(ADDRESS(4 downto 0))) * 4;
       if ADDRESS /= x"FF" then
         if tvalid = '1' then
@@ -108,7 +111,7 @@ begin
             fc <= fc + 1;
             if fc = 119 and tlast = '1' then 
               dac_data_buffer <= dac_data_tmp;
-              ack             <= '1';
+              ack_buffer             <= '1';
               dac_data_tmp := (others => (others => '0'));
             elsif tlast = '1' or fc > 120 then
               dac_data_tmp := (others => (others => '0'));
@@ -158,7 +161,10 @@ begin
 
       dac_data      <= (others => (others => '0'));
       dac_data_prev <= (others => (others => '0'));
+      updat_buffer <= '0';
+      cnt <= 0;
     elsif rising_edge(clk) then
+      updat_buffer <= '0';
       counter_prev  <= counter;
       counter       <= counter + '1';
       led(0)        <= counter(25);
@@ -183,8 +189,18 @@ begin
       lp : for i in 0 to 3 loop
         if dac_data(i) /= dac_data_prev(i) then
           send_dac(i) <= '1';
+          updat_buffer <= '1';
         end if;
       end loop; -- <name>
+ --     if updat_buffer = '1' or ack_cdc = '1' then
+ --       cnt <= 0;
+ --     elsif cnt = 25000 then
+ --       cnt <= 0;
+ --       dac_data      <= (others => (others => '0'));
+ --       dac_data_prev <= (others => (others => '0'));
+ --     else
+ --       cnt <= cnt + 1;
+ --     end if;
       dac_out_0 <= dac_data(0);
       dac_out_1 <= dac_data(1);
       dac_out_2 <= dac_data(2);
@@ -193,5 +209,32 @@ begin
 
     end if;
   end process;
+    xpm_cdc_pulse_inst : xpm_cdc_pulse
+    generic map(
+      DEST_SYNC_FF   => 4, -- DECIMAL; range: 2-10
+      INIT_SYNC_FF   => 0, -- DECIMAL; 0=disable simulation init values, 1=enable simulation init values
+      REG_OUTPUT     => 0, -- DECIMAL; 0=disable registered output, 1=enable registered output
+      RST_USED       => 0, -- DECIMAL; 0=no reset, 1=implement reset
+      SIM_ASSERT_CHK => 0 -- DECIMAL; 0=disable simulation messages, 1=enable simulation messages
+    )
+    port map
+    (
+      dest_pulse => ack_cdc, -- 1-bit output: Outputs a pulse the size of one dest_clk period when a pulse
+      -- transfer is correctly initiated on src_pulse input. This output is
+      -- combinatorial unless REG_OUTPUT is set to 1.
+
+      dest_clk  => clk, -- 1-bit input: Destination clock.
+      src_clk   => eth_clk, -- 1-bit input: Source clock.
+      src_pulse => ack_buffer, -- 1-bit input: Rising edge of this signal initiates a pulse transfer to the
+      -- destination clock domain. The minimum gap between each pulse transfer must
+      -- be at the minimum 2*(larger(src_clk period, dest_clk period)). This is
+      -- measured between the falling edge of a src_pulse to the rising edge of the
+      -- next src_pulse. This minimum gap will guarantee that each rising edge of
+      -- src_pulse will generate a pulse the size of one dest_clk period in the
+      -- destination clock domain. When RST_USED = 1, pulse transfers will not be
+      -- guaranteed while src_rst and/or dest_rst are asserted.
+      dest_rst => not rst_n, -- 1-bit input: Destination clock.
+      src_rst  => not eth_rst_n -- 1-bit input: optional; required when RST_USED = 1
+    );
 
 end architecture;
