@@ -80,17 +80,18 @@ begin
       fc              <= 0;
       addr            <= 0;
     elsif rising_edge(eth_clk) then
-      tlast           <= s_udp_rx_tlast;
-      tvalid          <= s_udp_rx_tvalid;
-      tdata           <= s_udp_rx_tdata;
-      fc              <= fc;
-      pos             <= pos;
-      s_udp_rx_tready <= '1';
-      dac_data_buffer <= dac_data_buffer;
+      tlast              <= s_udp_rx_tlast;
+      tvalid             <= s_udp_rx_tvalid;
+      tdata(7 downto 0)  <= s_udp_rx_tdata(15 downto 8);
+      tdata(15 downto 8) <= s_udp_rx_tdata (7 downto 0);
+      fc                 <= fc;
+      pos                <= pos;
+      s_udp_rx_tready    <= '1';
+      dac_data_buffer    <= dac_data_buffer;
       dac_data_tmp := dac_data_tmp;
       ack  <= '0';
       addr <= to_integer(unsigned(ADDRESS(4 downto 0))) * 4;
-      if ADDRESS(7) = '0' then
+      if ADDRESS /= x"FF" then
         if tvalid = '1' then
           if (pos = SEEKING) then
             fc <= 0;
@@ -105,11 +106,11 @@ begin
             end loop; -- <name>
 
             fc <= fc + 1;
-            if fc = 30 and tlast = '1' then
+            if fc = 119 and tlast = '1' then 
               dac_data_buffer <= dac_data_tmp;
               ack             <= '1';
               dac_data_tmp := (others => (others => '0'));
-            elsif tlast = '1' or fc > 29 then
+            elsif tlast = '1' or fc > 120 then
               dac_data_tmp := (others => (others => '0'));
               pos <= SEEKING;
             end if;
@@ -164,17 +165,17 @@ begin
       led(1)        <= '1';
       send_dac      <= (others => '0');
       dac_data_prev <= dac_data;
-      if address = x"00" then
+      if address = x"FF" then
         if counter(10) = '1' and counter_prev(10) = '0' then
           lp2 : for i in 0 to 3 loop
             dac_data(i) <= counter(25 downto 10);
           end loop; -- <name>
         end if;
-      --elsif address(7 downto 4) = x"2" then
-      --  lp3 : for i in 0 to 3 loop
-      --    dac_data(i)(15 downto 0)  <= (others => '0');
-      --    dac_data(i)(15 downto 12) <= ADDRESS(3 downto 0);
-      --  end loop; -- <name>
+        --elsif address(7 downto 4) = x"2" then
+        --  lp3 : for i in 0 to 3 loop
+        --    dac_data(i)(15 downto 0)  <= (others => '0');
+        --    dac_data(i)(15 downto 12) <= ADDRESS(3 downto 0);
+        --  end loop; -- <name>
       else
         dac_data <= dac_data_sync;
       end if;
