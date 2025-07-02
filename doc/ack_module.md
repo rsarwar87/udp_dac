@@ -10,7 +10,7 @@ Toggle Ackmnowledgement
 
 
 
-![alt text](wavedrom_nMpY0.svg "title")
+![alt text](wavedrom_XE1G0.svg "title")
 
  
 
@@ -18,7 +18,7 @@ Heartbeat
 
 
 
-![alt text](wavedrom_63XO1.svg "title")
+![alt text](wavedrom_xfYo1.svg "title")
 
  
 
@@ -41,6 +41,7 @@ Heartbeat
 | dac1               | in        | std_logic_vector(15 downto 0) |             |
 | dac2               | in        | std_logic_vector(15 downto 0) |             |
 | dac3               | in        | std_logic_vector(15 downto 0) |             |
+| addr               | in        | STD_LOGIC_VECTOR(7 downto 0)  |             |
 | update             | in        | std_logic                     |             |
 | s_client_tx_tdata  | out       | std_logic_vector(79 downto 0) |             |
 | s_client_tx_tuser  | out       | std_logic_vector(1 downto 0)  |             |

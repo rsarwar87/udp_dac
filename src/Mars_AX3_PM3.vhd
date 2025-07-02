@@ -175,7 +175,7 @@ architecture rtl of Mars_AX3_PM3 is
   signal local_mac_out : std_logic_vector(47 downto 0) := x"11c0c5a9fecc";
   signal local_ip_out  : std_logic_vector(31 downto 0) := x"16e5f00a";
 
-  signal remote_port          : std_logic_vector(15 downto 0) := x"cc01";
+  signal remote_port          : std_logic_vector(15 downto 0) := x"657D";
   signal remote_ip            : std_logic_vector(31 downto 0) := x"fae5f00a";
   signal remote_mac           : std_logic_vector(47 downto 0) := x"ffc0c5a9fecc";
   signal addr_sw              : std_logic_vector(7 downto 0);
@@ -606,6 +606,7 @@ begin
         dac1 => dac_data(1),
         dac2 => dac_data(2),
         dac3 => dac_data(3),
+        addr => ADDRESS,
         update => send_trig,
         s_client_tx_tdata => s_client_tx_tdata,
         s_client_tx_tuser => s_client_tx_tuser,

@@ -9,6 +9,18 @@ library xpm;
 use xpm.vcomponents.all;
 --! udp_dac packet decoder. also handles self tests
 --! packet description
+--! {reg: [
+--!     { "name": "header",   "bits": 1, "attr": "0x1", 'type':1 },
+--!     { "name": "size",   "bits": 1, "attr": "0x78", 'type':2 },
+--!     { "name": "dac-0 ch0", "bits": 2, "attr": "", 'type':3 },
+--!     { "name": "dac-0 ch1", "bits": 2, "attr": "", 'type':3 },
+--!     { "name": "dac-0 ch2", "bits": 2, "attr": "", 'type':3 },
+--!     { "name": "dac-0 ch3", "bits": 2, "attr": "", 'type':3 },
+--!     { "name": "dac-n ch0", "bits": 2, "attr": "", 'type':3 },
+--!     { "name": "dac-n ch1", "bits": 2, "attr": "", 'type':3 },
+--!     { "name": "dac-n ch2", "bits": 2, "attr": "", 'type':3 },
+--!     { "name": "dac-n ch3", "bits": 2, "attr": "", 'type':3 },
+--!]}
 --! 
 entity udp_packect_decoder is
   generic (
