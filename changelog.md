@@ -1,3 +1,6 @@
+## 2025-07-02
+* Initial implementation of UDP-DAC
+
 ## 2022.1_v1.0.2
 * Doc: Changed ethernet PHY description to single PHY
 * Doc: New document number
