@@ -7,6 +7,14 @@
 ## Description
 
 udp_dac packet decoder. also handles self tests
+packet description
+
+
+
+![alt text](wavedrom_7FIK0.svg "title")
+
+ 
+
 
 ## Generics
 
@@ -33,7 +41,7 @@ udp_dac packet decoder. also handles self tests
 | dac_out_1       | out       | std_logic_vector(15 downto 0) | dac 1 data                                          |
 | dac_out_2       | out       | std_logic_vector(15 downto 0) | dac 2 data                                          |
 | dac_out_3       | out       | std_logic_vector(15 downto 0) | dac 3 data                                          |
-| led             | out       | std_logic_vector(3 downto 0)  | status led                                          |
+| led             | out       | std_logic_vector(1 downto 0)  | status led                                          |
 | ADDRESS         | in        | std_logic_vector(7 downto 0)  | device led                                          |
 
 ## Signals
@@ -49,6 +57,10 @@ udp_dac packet decoder. also handles self tests
 | send_dac        | std_logic_vector(3 downto 0)  | buffers for trigger to update dac  |
 | fc              | integer                       |                                    |
 | addr            | integer                       |                                    |
+| cnt             | integer                       |                                    |
+| tdata           | std_logic_vector(15 downto 0) | counter for self test              |
+| tlast           | std_logic                     | counter for self test              |
+| tvalid          | std_logic                     | counter for self test              |
 | pos             | T_DECODER_STATE               |                                    |
 
 ## Types
