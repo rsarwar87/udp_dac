@@ -125,6 +125,9 @@ architecture rtl of UdpEngineWrapperCustom is
   signal serverRemoteIp   : Slv32Array(SERVER_SIZE_G - 1 downto 0);
   signal dhcpIp           : slv(31 downto 0);
 
+
+  attribute mark_debug                  : string;
+  attribute MARK_DEBUG of dhcpIp, serverRemotePort, serverRemoteIp, r: signal is "TRUE";
 begin
 
   ------------------
@@ -234,6 +237,7 @@ begin
     variable v      : RegType;
     variable regCon : AxiLiteEndPointType;
     variable i      : natural;
+
   begin
     -- Latch the current value
     v := r;
