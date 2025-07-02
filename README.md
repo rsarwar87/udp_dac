@@ -52,3 +52,7 @@ be controllable, but Ackedgement packets wont be valid.
 
 ### Timeout
 Hard coded timeout is 500 usec after which output of the dac is set to 0v. 
+
+
+## Build instructions
+Should be built with Vivado 2022.2. sourch vivado from the root of the repository and run the command `source ./scripts/create_project.tcl`.
