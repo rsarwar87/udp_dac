@@ -170,18 +170,16 @@ architecture rtl of Mars_AX3_PM3 is
   signal s_mac_rx_tvalid : std_logic;
   signal s_mac_rx_tready : std_logic;
   -- Static configuration (dma clock domain)
-  signal local_mac     : std_logic_vector(47 downto 0) := x"01c0c5a9fecc";
+  signal local_mac     : std_logic_vector(47 downto 0) := x"11c0c5a9fecc";
   signal local_ip      : std_logic_vector(31 downto 0) := x"16e5f00a";
-  signal local_mac_out : std_logic_vector(47 downto 0) := x"01c0c5a9fecc";
+  signal local_mac_out : std_logic_vector(47 downto 0) := x"11c0c5a9fecc";
   signal local_ip_out  : std_logic_vector(31 downto 0) := x"16e5f00a";
 
   signal remote_port          : std_logic_vector(15 downto 0) := x"cc01";
   signal remote_ip            : std_logic_vector(31 downto 0) := x"fae5f00a";
   signal remote_mac           : std_logic_vector(47 downto 0) := x"ffc0c5a9fecc";
   signal addr_sw              : std_logic_vector(7 downto 0);
-  signal Eth_status, Eth_init : std_logic;
-  signal conversion_running   : std_logic;
-  signal error_code           : std_logic_vector(2 downto 0);
+  signal Eth_init : std_logic;
 
   signal link_status                       : std_logic;
   signal clock_speed                       : std_logic_vector(1 downto 0);
@@ -193,7 +191,6 @@ architecture rtl of Mars_AX3_PM3 is
   signal MDIO_mdio_t : std_logic := '0';
 
   attribute MARK_DEBUG : string;
-  --attribute MARK_DEBUG of error_code, conversion_running, Eth_status : signal is "TRUE";
   attribute MARK_DEBUG of local_ip_out, Eth_init                  : signal is "TRUE";
   attribute MARK_DEBUG of addr_sw, update                         : signal is "TRUE";
   attribute MARK_DEBUG of link_status, clock_speed, duplex_status : signal is "TRUE";
@@ -267,29 +264,12 @@ begin
         PHY_MDC     => ETH_MDC
       );
 
-    -- Ethernet_MDIO_Interface_inst : entity work.Ethernet_MDIO_Interface
-    --   port map
-    --   (
-    --     clk_2MHz           => clk1,
-    --     MDIO               => ETH_MDIO,
-    --     Eth_status         => eth_status,
-    --     conversion_running => conversion_running,
-    --     error_code         => error_code
-    --   );
-    --ETH_MDC         <= clk2;
     FMC_DAC_CLK_DIR <= locked;
     --FMC_EXT_DAC_CLK <= '0';
-    --local_mac(15 downto 8) <= ADDRESS;
-    --local_mac(7 downto 0)  <= ADDRESS;
-    --local_ip(7 downto 0)   <= ADDRESS;
+    local_mac(47 downto 40) <= ADDRESS(7 downto 0);
+    local_ip(31 downto 24)  <= ADDRESS(7 downto 0);
 
     FMC_DAC_RANGE <= (others => '1');
-    --s_core_tx_tdata  <= m_core_rx_tdata;
-    --s_core_tx_tuser  <= m_core_rx_tuser;
-    --s_core_tx_tkeep  <= m_core_rx_tkeep;
-    --s_core_tx_tlast  <= m_core_rx_tlast;
-    --s_core_tx_tvalid <= m_core_rx_tvalid;
-    --m_core_rx_tready <= s_core_tx_tready;
     decoder : entity work.udp_packect_decoder
       generic map(
         START_ADDRESS => 110
@@ -575,34 +555,6 @@ begin
       CLKFBIN => clkfbb -- 1-bit input: Feedback clock
     );
     Rst       <= not Rst_N;
-    send_trig <= send_dac(0) or send_dac(1) or send_dac(2) or send_dac(3);
-    xpm_cdc_pulse_inst : xpm_cdc_pulse
-    generic map(
-      DEST_SYNC_FF   => 4, -- DECIMAL; range: 2-10
-      INIT_SYNC_FF   => 0, -- DECIMAL; 0=disable simulation init values, 1=enable simulation init values
-      REG_OUTPUT     => 0, -- DECIMAL; 0=disable registered output, 1=enable registered output
-      RST_USED       => 0, -- DECIMAL; 0=no reset, 1=implement reset
-      SIM_ASSERT_CHK => 0 -- DECIMAL; 0=disable simulation messages, 1=enable simulation messages
-    )
-    port map
-    (
-      dest_pulse => send_trig2, -- 1-bit output: Outputs a pulse the size of one dest_clk period when a pulse
-      -- transfer is correctly initiated on src_pulse input. This output is
-      -- combinatorial unless REG_OUTPUT is set to 1.
-
-      dest_clk  => clkrx, -- 1-bit input: Destination clock.
-      src_clk   => clk25, -- 1-bit input: Source clock.
-      src_pulse => send_trig, -- 1-bit input: Rising edge of this signal initiates a pulse transfer to the
-      -- destination clock domain. The minimum gap between each pulse transfer must
-      -- be at the minimum 2*(larger(src_clk period, dest_clk period)). This is
-      -- measured between the falling edge of a src_pulse to the rising edge of the
-      -- next src_pulse. This minimum gap will guarantee that each rising edge of
-      -- src_pulse will generate a pulse the size of one dest_clk period in the
-      -- destination clock domain. When RST_USED = 1, pulse transfers will not be
-      -- guaranteed while src_rst and/or dest_rst are asserted.
-      dest_rst => not rst150_n, -- 1-bit input: Destination clock.
-      src_rst  => not rst25_n -- 1-bit input: optional; required when RST_USED = 1
-    );
 
     pulse_train2_inst : entity work.pulse_train
       generic map(
@@ -641,26 +593,75 @@ begin
         trigger_out => DATA_ACK
       );
 
-    process (clkrx)
-    begin
-      if rising_edge(clkrx) then
-        send_trig3 <= send_trig2;
-        if send_trig2 = '1' or send_trig3 = '1' then
-          s_client_tx_tdata  <= x"AA" & ADDRESS & dac_data(0) & dac_data(1) & dac_data(2) & dac_data(3);
-          s_client_tx_tuser  <= (others => '0');
-          s_client_tx_tuser(1)  <= not send_trig3;
-          s_client_tx_tkeep  <= (others => '1');
-          s_client_tx_tlast  <= send_trig3;
-          s_client_tx_tvalid <= '1';
-        else
-          s_client_tx_tdata  <= (others => '0');
-          s_client_tx_tuser  <= (others => '0');
-          s_client_tx_tkeep  <= (others => '1');
-          s_client_tx_tlast  <= '0';
-          s_client_tx_tvalid <= '0';
-        end if;
-      end if;
-    end process;
+    ack_module_inst: entity work.ack_module
+     generic map(
+        HEARTBEAT_RATE => 125000000
+    )
+     port map(
+        clk => clkrx,
+        clk25 => clk25,
+        reset25_n => rst25_n,
+        reset_n => eth_reset_n,
+        dac0 => dac_data(0),
+        dac1 => dac_data(1),
+        dac2 => dac_data(2),
+        dac3 => dac_data(3),
+        update => send_trig,
+        s_client_tx_tdata => s_client_tx_tdata,
+        s_client_tx_tuser => s_client_tx_tuser,
+        s_client_tx_tkeep => s_client_tx_tkeep,
+        s_client_tx_tlast => s_client_tx_tlast,
+        s_client_tx_tvalid => s_client_tx_tvalid,
+        s_client_tx_tready => s_client_tx_tready
+    );
+    send_trig <= send_dac(0) or send_dac(1) or send_dac(2) or send_dac(3);
+    --xpm_cdc_pulse_inst : xpm_cdc_pulse
+    --generic map(
+    --  DEST_SYNC_FF   => 4, -- DECIMAL; range: 2-10
+    --  INIT_SYNC_FF   => 0, -- DECIMAL; 0=disable simulation init values, 1=enable simulation init values
+    --  REG_OUTPUT     => 0, -- DECIMAL; 0=disable registered output, 1=enable registered output
+    --  RST_USED       => 0, -- DECIMAL; 0=no reset, 1=implement reset
+    --  SIM_ASSERT_CHK => 0 -- DECIMAL; 0=disable simulation messages, 1=enable simulation messages
+    --)
+    --port map
+    --(
+    --  dest_pulse => send_trig2, -- 1-bit output: Outputs a pulse the size of one dest_clk period when a pulse
+    --  -- transfer is correctly initiated on src_pulse input. This output is
+    --  -- combinatorial unless REG_OUTPUT is set to 1.
+
+    --  dest_clk  => clkrx, -- 1-bit input: Destination clock.
+    --  src_clk   => clk25, -- 1-bit input: Source clock.
+    --  src_pulse => send_trig, -- 1-bit input: Rising edge of this signal initiates a pulse transfer to the
+    --  -- destination clock domain. The minimum gap between each pulse transfer must
+    --  -- be at the minimum 2*(larger(src_clk period, dest_clk period)). This is
+    --  -- measured between the falling edge of a src_pulse to the rising edge of the
+    --  -- next src_pulse. This minimum gap will guarantee that each rising edge of
+    --  -- src_pulse will generate a pulse the size of one dest_clk period in the
+    --  -- destination clock domain. When RST_USED = 1, pulse transfers will not be
+    --  -- guaranteed while src_rst and/or dest_rst are asserted.
+    --  dest_rst => not rst150_n, -- 1-bit input: Destination clock.
+    --  src_rst  => not rst25_n -- 1-bit input: optional; required when RST_USED = 1
+    --);
+    --process (clkrx)
+    --begin
+    --  if rising_edge(clkrx) then
+    --    send_trig3 <= send_trig2;
+    --    if send_trig2 = '1' or send_trig3 = '1' then
+    --      s_client_tx_tdata  <= x"AA" & ADDRESS & dac_data(0) & dac_data(1) & dac_data(2) & dac_data(3);
+    --      s_client_tx_tuser  <= (others => '0');
+    --      s_client_tx_tuser(1)  <= not send_trig3;
+    --      s_client_tx_tkeep  <= (others => '1');
+    --      s_client_tx_tlast  <= send_trig3;
+    --      s_client_tx_tvalid <= '1';
+    --    else
+    --      s_client_tx_tdata  <= (others => '0');
+    --      s_client_tx_tuser  <= (others => '0');
+    --      s_client_tx_tkeep  <= (others => '1');
+    --      s_client_tx_tlast  <= '0';
+    --      s_client_tx_tvalid <= '0';
+    --    end if;
+    --  end if;
+    --end process;
 
     rst_fsm : entity work.phy_eth_reset_fsm
       port map

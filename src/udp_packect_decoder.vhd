@@ -89,8 +89,8 @@ begin
       dac_data_buffer <= dac_data_buffer;
       dac_data_tmp := dac_data_tmp;
       ack  <= '0';
-      addr <= to_integer(unsigned(ADDRESS)) - START_ADDRESS;
-      if ADDRESS(7 downto 4) = x"6" or ADDRESS(7 downto 4) = x"7" then
+      addr <= to_integer(unsigned(ADDRESS(4 downto 0))) * 4;
+      if ADDRESS(7) = '0' then
         if tvalid = '1' then
           if (pos = SEEKING) then
             fc <= 0;
@@ -170,11 +170,11 @@ begin
             dac_data(i) <= counter(25 downto 10);
           end loop; -- <name>
         end if;
-      elsif address(7 downto 4) = x"2" then
-        lp3 : for i in 0 to 3 loop
-          dac_data(i)(15 downto 0)  <= (others => '0');
-          dac_data(i)(15 downto 12) <= ADDRESS(3 downto 0);
-        end loop; -- <name>
+      --elsif address(7 downto 4) = x"2" then
+      --  lp3 : for i in 0 to 3 loop
+      --    dac_data(i)(15 downto 0)  <= (others => '0');
+      --    dac_data(i)(15 downto 12) <= ADDRESS(3 downto 0);
+      --  end loop; -- <name>
       else
         dac_data <= dac_data_sync;
       end if;
