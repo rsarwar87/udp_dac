@@ -199,7 +199,10 @@ begin
         --    dac_data(i)(15 downto 12) <= ADDRESS(3 downto 0);
         --  end loop; -- <name>
       else
-        dac_data <= dac_data_sync;
+        dac_data(0) <= dac_data_sync(3);
+        dac_data(1) <= dac_data_sync(2);
+        dac_data(2) <= dac_data_sync(1);
+        dac_data(3) <= dac_data_sync(0);
       end if;
 
       lp : for i in 0 to 3 loop
