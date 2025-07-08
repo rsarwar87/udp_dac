@@ -54,6 +54,7 @@ architecture Behavioral of dac_wrapper is
     dac_state_ctrl, --! idling state
     dac_state_soft, --! load state
     dac_state_soft2, --! load state
+    dac_state_rst,
     dac_state_ready --! write state
   );
 
@@ -133,6 +134,15 @@ begin
           if cnt = 1000 then
             cnt        <= 0;
             data       <= "0" & "100" & x"00000";
+            trig       <= '1';
+            dac_state  <= dac_state_busy;
+            next_state <= dac_state_rst;
+          end if;
+        when dac_state_rst =>
+          cnt <= cnt + 1;
+          if cnt = 1000 then
+            cnt        <= 0;
+            data       <= "0" & "001" & x"0001" & "0000";
             trig       <= '1';
             dac_state  <= dac_state_busy;
             next_state <= dac_state_ready;

@@ -171,9 +171,9 @@ architecture rtl of Mars_AX3_PM3 is
   signal s_mac_rx_tready : std_logic;
   -- Static configuration (dma clock domain)
   signal local_mac     : std_logic_vector(47 downto 0) := x"11c0c5a9fecc";
-  signal local_ip      : std_logic_vector(31 downto 0) := x"16e5f00a";
+  signal local_ip      : std_logic_vector(31 downto 0) := x"1600000a";
   signal local_mac_out : std_logic_vector(47 downto 0) := x"11c0c5a9fecc";
-  signal local_ip_out  : std_logic_vector(31 downto 0) := x"16e5f00a";
+  signal local_ip_out  : std_logic_vector(31 downto 0) := x"1600000a";
 
   signal remote_port          : std_logic_vector(15 downto 0) := x"657D";
   signal remote_ip            : std_logic_vector(31 downto 0) := x"fae5f00a";
@@ -705,7 +705,7 @@ begin
       -- (DEST_SYNC_FF*dest_clk) period.
 
       dest_clk => clk25, -- 1-bit input: Destination clock.
-      src_arst => Rst_N -- 1-bit input: Source asynchronous reset signal.
+      src_arst => Rst_N and locked -- 1-bit input: Source asynchronous reset signal.
     );
     rst150_inst : xpm_cdc_async_rst
     generic map(
