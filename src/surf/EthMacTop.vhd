@@ -110,6 +110,10 @@ architecture mapping of EthMacTop is
    -- attribute dont_touch of rxPauseReq   : signal is "true";
    -- attribute dont_touch of rxPauseValue : signal is "true";
    -- attribute dont_touch of flowCtrl     : signal is "true";
+   
+   
+attribute mark_debug                  : string;
+  attribute MARK_DEBUG of mPrimMaster, mPrimCtrl         : signal is "TRUE";
 
 begin
 
@@ -307,5 +311,5 @@ begin
          sBypCtrl    => mBypCtrl,
          mBypMaster  => obMacBypMaster,
          mBypSlave   => obMacBypSlave);
-
+      --obMacPrimMaster <= mPrimMaster;
 end mapping;

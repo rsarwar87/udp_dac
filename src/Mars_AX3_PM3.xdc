@@ -143,3 +143,4 @@ set_property -dict {PACKAGE_PIN B3 IOSTANDARD LVCMOS25} [get_ports UART_TXD]
 
 set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets CLK50_R_IBUF]
 
+
